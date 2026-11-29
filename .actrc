@@ -1,0 +1,2 @@
+-P ubuntu-latest=aljazmc/node-alpine:latest
+-W .github/workflows/ci.yml

@@ -4,7 +4,10 @@ description: Installs yarn, NodeJS and the dependencies, after the checkout
 runs:
     using: composite
     steps:
+        # the images of act have Node.js and yarn, and the Node.js of setup-node
+        # is not for Alpine
         - name: Prepare '/opt/hostedtoolcache'
+          if: ${{ !env.ACT }}
           shell: bash
           run: |
               sudo mkdir -p /opt/hostedtoolcache
@@ -13,11 +16,12 @@ runs:
         - name: Install package manager
           shell: bash
           run: |
-              corepack enable
+              [ -n "$ACT" ] || corepack enable
               corepack install
               yarn install --mode update-lockfile
 
         - name: Setup NodeJS
+          if: ${{ !env.ACT }}
           uses: actions/setup-node@v7
           with:
               # a Node.js the packages support, "latest" can be an alpha

@@ -23,6 +23,18 @@ If you have an idea for a new feature or improvement, open an issue to discuss i
 4. **Commit your changes** with a clear, descriptive message.
 5. **Open a Pull Request** against the `main` branch and briefly explain what you changed and why.
 
+## CI on localhost
+
+CI runs on `ubuntu-latest` on GitHub. [act](https://github.com/nektos/act), e.g. as the `gh act` extension of the GitHub CLI, runs the same jobs on localhost in [aljazmc/node-alpine](https://hub.docker.com/r/aljazmc/node-alpine):
+
+```sh
+gh act                # in node-alpine
+gh act -j coverage    # one job
+.github/act.sh        # in node-alpine and, if it fails, in node-debian
+```
+
+act can't fall back to another image, so only `.github/act.sh` tries `aljazmc/node-debian`.
+
 ## Code Style
 
 Please follow the existing code style and formatting used in the repository. Update comments and documentation if you change how things work.

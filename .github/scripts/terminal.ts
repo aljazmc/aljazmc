@@ -66,40 +66,88 @@ export function session(): string[] {
 const xml = (text: string) =>
     text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
-/** The colour of a line: what was typed, an error, a change, or plain. */
-const colour = (line: string) =>
-    line.startsWith("$ ")
-        ? "#7ee787"
-        : line.startsWith("error:")
-          ? "#ff7b72"
-          : line.startsWith("warn:")
-            ? "#e3b341"
-            : /^(fixed|formatted|unformatted):/.test(line)
-              ? "#79c0ff"
-              : "#c9d1d9";
+/** The bash prompt of Debian, in the colours its `.bashrc` gives it. */
+const user = "aljazmc@debian";
+const folder = "~/project";
+const prompt = `${user}:${folder}$ `;
 
-/** The lines as a terminal window, in SVG. */
+/** The colour of a line in the Tango palette of MATE Terminal on white:
+ * an error, a warning, a change, or plain, as what was typed is. */
+const colour = (line: string) =>
+    line.startsWith("error:")
+        ? "#cc0000"
+        : line.startsWith("warn:")
+          ? "#c4a000"
+          : /^(fixed|formatted|unformatted):/.test(line)
+            ? "#06989a"
+            : "#000000";
+
+/** A line as SVG text: what was typed after the prompt, or the output. */
+const draw = (line: string) =>
+    line.startsWith("$ ")
+        ? `<tspan fill="#4e9a06" font-weight="bold">${user}</tspan>:<tspan fill="#3465a4" font-weight="bold">${folder}</tspan>$ ${xml(line.slice(2))}`
+        : xml(line);
+
+/** The menus of MATE Terminal. */
+const menus = ["File", "Edit", "View", "Search", "Terminal", "Help"];
+
+/** The lines as MATE Terminal on Debian with the Menta theme, in SVG. */
 export function svg(lines: string[]): string {
     const size = 14;
     const height = 20;
-    const width = Math.ceil(
-        Math.max(...lines.map((line) => line.length)) * size * 0.6 + 48,
+    const shown = lines.map((line) =>
+        line.startsWith("$ ") ? prompt + line.slice(2) : line,
     );
-    const top = 44;
-    const total = top + lines.length * height + 16;
+    const width = Math.ceil(
+        Math.max(...shown.map((line) => line.length)) * size * 0.6 + 40,
+    );
+    const bar = 28;
+    const menu = bar + 24;
+    const top = menu + 22;
+    const total = top + (lines.length - 1) * height + 14;
+    const frame = `M0.5 ${total - 0.5}V6.5a6 6 0 0 1 6-6H${width - 6.5}a6 6 0 0 1 6 6V${total - 0.5}Z`;
+    const title = `M0.5 ${bar}V6.5a6 6 0 0 1 6-6H${width - 6.5}a6 6 0 0 1 6 6V${bar}Z`;
+    let x = 10;
+    const items = menus
+        .map((name) => {
+            const item = `<text x="${x}" y="${bar + 17}">${name}</text>`;
+            x += Math.round(name.length * 7.4 + 16);
+            return item;
+        })
+        .join("");
     const text = lines
         .map(
             (line, index) =>
-                `        <text x="24" y="${top + index * height}" fill="${colour(line)}">${xml(line)}</text>`,
+                `        <text x="8" y="${top + index * height}" fill="${colour(line)}">${draw(line)}</text>`,
         )
         .join("\n");
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${total}" viewBox="0 0 ${width} ${total}" role="img" aria-label="lintero and formatero in a terminal">
+    const buttons = width - 66;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${total}" viewBox="0 0 ${width} ${total}" role="img" aria-label="lintero and formatero in MATE Terminal on Debian">
     <title>lintero and formatero checking and fixing a module</title>
-    <rect width="${width}" height="${total}" rx="8" fill="#0d1117"/>
-    <circle cx="20" cy="16" r="5" fill="#ff5f56"/>
-    <circle cx="38" cy="16" r="5" fill="#ffbd2e"/>
-    <circle cx="56" cy="16" r="5" fill="#27c93f"/>
-    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="${size}" xml:space="preserve">
+    <defs>
+        <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fbfbfb"/>
+            <stop offset="1" stop-color="#d9d9d6"/>
+        </linearGradient>
+    </defs>
+    <path d="${frame}" fill="#ffffff" stroke="#8f8f8b"/>
+    <path d="${title}" fill="url(#bar)" stroke="#8f8f8b"/>
+    <rect x="1" y="${bar}" width="${width - 2}" height="${menu - bar}" fill="#f2f1f0"/>
+    <path d="M1 ${menu - 0.5}H${width - 1}" stroke="#d3d2cf"/>
+    <rect x="${width - 14}" y="${menu}" width="13" height="${total - menu - 1}" fill="#ededeb"/>
+    <rect x="${width - 12}" y="${menu + 3}" width="9" height="${total - menu - 7}" rx="4.5" fill="#c3c2bf"/>
+    <g transform="translate(8 6)">
+        <rect width="16" height="16" rx="2" fill="#2e3436"/>
+        <path d="M3.5 5l3 2.5-3 2.5M8 11h4" fill="none" stroke="#ffffff" stroke-width="1.4"/>
+    </g>
+    <text x="${width / 2}" y="19" text-anchor="middle" font-family="DejaVu Sans, Cantarell, sans-serif" font-size="13" font-weight="bold" fill="#3c3c3c">${prompt.slice(0, -2).replace(":", ": ")}</text>
+    <g transform="translate(${buttons} 7)" fill="none" stroke="#4c4c4c" stroke-width="1.6">
+        <path d="M4 11h9"/>
+        <rect x="24.5" y="2.5" width="9" height="9"/>
+        <path d="M45 2.5l8 8M53 2.5l-8 8"/>
+    </g>
+    <g font-family="DejaVu Sans, Cantarell, sans-serif" font-size="13" fill="#2e3436">${items}</g>
+    <g font-family="DejaVu Sans Mono, Liberation Mono, monospace" font-size="${size}" xml:space="preserve">
 ${text}
     </g>
 </svg>

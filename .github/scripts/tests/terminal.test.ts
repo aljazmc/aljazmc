@@ -13,10 +13,12 @@ describe("terminal", () => {
             "error: a.ts:1:1 x: <b> & c",
             "formatted: a.ts",
         ]);
-        expect(drawn).toContain('fill="#7ee787">$ npx lintero</text>');
         expect(drawn).toContain(
-            'fill="#ff7b72">error: a.ts:1:1 x: &lt;b&gt; &amp; c</text>',
+            '<tspan fill="#4e9a06" font-weight="bold">aljazmc@debian</tspan>:<tspan fill="#3465a4" font-weight="bold">~/project</tspan>$ npx lintero</text>',
         );
-        expect(drawn).toContain('fill="#79c0ff">formatted: a.ts</text>');
+        expect(drawn).toContain(
+            'fill="#cc0000">error: a.ts:1:1 x: &lt;b&gt; &amp; c</text>',
+        );
+        expect(drawn).toContain('fill="#06989a">formatted: a.ts</text>');
     });
 });

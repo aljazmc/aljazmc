@@ -28,13 +28,13 @@ env:
     NODE_ENV: development
     NODE_NO_WARNINGS: "1"
 
-# On GitHub every job runs on ubuntu-latest. act, on localhost, runs them in
-# aljazmc/node-alpine or aljazmc/node-debian (see .actrc and .github/act.sh),
-# which have Node.js and yarn.
+# On GitHub every job runs on ubuntu-26.04. act, on localhost, runs them in
+# aljazmc/node-debian, pinned by tag and digest in .actrc, which has Node.js and
+# yarn.
 jobs:
     # lints, tests, builds and exports the types of each changed package
     ci:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-26.04
         steps:
             - name: Checkout code
               uses: actions/checkout@v7
@@ -99,7 +99,7 @@ jobs:
     # all tests with the coverage of the sources, in the job summary, with
     # lcov.info kept as an artifact
     coverage:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-26.04
         steps:
             - name: Checkout code
               uses: actions/checkout@v7
@@ -135,7 +135,7 @@ jobs:
     # installing them, listing the unformatted files, formatting them, after
     # which nothing is left to list
     quickstart:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-26.04
         steps:
             - name: Checkout code
               uses: actions/checkout@v7
@@ -201,7 +201,7 @@ jobs:
     # every fix since 28 November 2026 comes with a test that fails without
     # it: the new commits of a push or pull request, every fix on Monday
     fixes:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-26.04
         steps:
             - name: Checkout code
               uses: actions/checkout@v7
@@ -229,7 +229,7 @@ jobs:
     report:
         needs: [ci, coverage, quickstart, fixes]
         if: failure() && github.event_name == 'schedule'
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-26.04
         permissions:
             issues: write
         steps:

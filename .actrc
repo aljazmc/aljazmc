@@ -1,2 +1,2 @@
--P ubuntu-latest=aljazmc/node-alpine:latest
+-P ubuntu-26.04=aljazmc/node-debian:26.13.1-20261130@sha256:23b9572f93789f8e16dd427240f1f177ec42aaa3239263a06134467b1e49f15c
 -W .github/workflows/ci.yml

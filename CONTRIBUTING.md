@@ -25,15 +25,12 @@ If you have an idea for a new feature or improvement, open an issue to discuss i
 
 ## CI on localhost
 
-CI runs on `ubuntu-latest` on GitHub. [act](https://github.com/nektos/act), e.g. as the `gh act` extension of the GitHub CLI, runs the same jobs on localhost in [aljazmc/node-alpine](https://hub.docker.com/r/aljazmc/node-alpine):
+CI runs on `ubuntu-26.04` on GitHub. [act](https://github.com/nektos/act), e.g. as the `gh act` extension of the GitHub CLI, runs the same jobs on localhost in [aljazmc/node-debian](https://hub.docker.com/r/aljazmc/node-debian), pinned by tag and digest in `.actrc`:
 
 ```sh
-gh act                # in node-alpine
+gh act                # every job
 gh act -j coverage    # one job
-.github/act.sh        # in node-alpine and, if it fails, in node-debian
 ```
-
-act can't fall back to another image, so only `.github/act.sh` tries `aljazmc/node-debian`.
 
 ## Code Style
 

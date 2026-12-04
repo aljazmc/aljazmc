@@ -4,8 +4,7 @@ description: Installs yarn, NodeJS and the dependencies, after the checkout
 runs:
     using: composite
     steps:
-        # the images of act have Node.js and yarn, and the Node.js of setup-node
-        # is not for Alpine
+        # the image of act has Node.js and yarn
         - name: Prepare '/opt/hostedtoolcache'
           if: ${{ !env.ACT }}
           shell: bash

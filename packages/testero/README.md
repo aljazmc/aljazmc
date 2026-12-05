@@ -35,7 +35,7 @@ npx @aljazmc/testero --coverage
 - **Watch mode.** Reruns the tests a change concerns, following imports.
 - **Readable failures.** The message, a diff of the expected and received
   values, and the failing line of code.
-- **Self-hosted.** It runs all 2,343 tests of this repository, its own
+- **Self-hosted.** It runs all 2,344 tests of this repository, its own
   included.
 
 | Feature            | Description                                                             |
@@ -216,7 +216,7 @@ in `src/`, one `test` a file, in a folder for each module, like
   `import.meta` and `__dirname`, imported globals, patterns, coverage
   with `lcov.info`, and the inputs watch mode follows.
 
-The same runner runs all 2,343 tests of this repository, see the
+The same runner runs all 2,344 tests of this repository, see the
 [root README](../../README.md#development).
 
 ## License

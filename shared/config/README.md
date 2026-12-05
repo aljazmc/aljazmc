@@ -8,7 +8,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/aljazmc/aljazmc?path=shared%2Fconfig&label=last%20commit)](https://github.com/aljazmc/aljazmc/commits/main/shared/config)
 [![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)](package.json)
 [![Bundled](https://img.shields.io/badge/bundled%20into-formatero%20·%20lintero%20·%20monorepo%20·%20testero-6e7781)](../../README.md#packages)
-[![Tests](https://img.shields.io/badge/tests-29%20passing-brightgreen)](#tests)
+[![Tests](https://img.shields.io/badge/tests-30%20passing-brightgreen)](#tests)
 [![TypeScript 7](https://img.shields.io/badge/TypeScript-7%20strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 The configuration loader, file finder and glob matcher every `@aljazmc`
@@ -34,6 +34,7 @@ this code into each package; it is published on npm only for its types.
 | `config.within()`  | Matches files in the paths given on the command line.           |
 | `Includes`         | Matches `includes` globs: the last match decides, `!` excludes. |
 | `Pattern`          | Matches a single glob.                                          |
+| `Matcher`          | Matches a translated glob, in linear time when it has many `*`. |
 
 ## Ignore patterns
 
@@ -71,8 +72,9 @@ docker compose run --rm node yarn t:config
 docker compose run --rm node yarn tperf:config   # the performance tests
 ```
 
-29 tests, run by [testero](../../packages/testero), one `test` a file:
-`tests/unit/ignore/` and `tests/unit/includes/` for the patterns, and
+30 tests, run by [testero](../../packages/testero), one `test` a file:
+`tests/unit/ignore/` and `tests/unit/includes/` for the patterns,
+`tests/unit/matcher/` for the matcher behind them, and
 `tests/unit/config/` for loading and merging config files, with
 `config-option/` for `--config` and `files/` for finding files on a
 temporary folder, symlinks and unreadable files included.

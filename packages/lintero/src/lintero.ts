@@ -736,25 +736,36 @@ export default class Lintero {
 
         // every parent is known before rules run, also of nodes ahead
         const children = new Map<Node, Node[]>();
-        const link = (node: Node) => {
+        for (const pending = [source.program]; pending.length > 0; ) {
+            const node = pending.pop() as Node;
             const list = Walker.children(node);
             children.set(node, list);
             for (const child of list) {
                 source.parents.set(child, node);
-                link(child);
+                pending.push(child);
             }
-        };
-        link(source.program);
+        }
 
-        // the handlers of every node, looked up once
+        // the handlers of every node, looked up once, entering a node before
+        // its children and leaving it after them; in a loop, as a long chain
+        // or sum is as deep as it is long
         const all = enter.get("*") ?? [];
-        const visit = (node: Node) => {
+        const pending: { node: Node; leaving: boolean }[] = [
+            { node: source.program, leaving: false },
+        ];
+        while (pending.length > 0) {
+            const { node, leaving } = pending.pop() as (typeof pending)[0];
+            if (leaving) {
+                for (const handler of leave.get(node.type) ?? []) handler(node);
+                continue;
+            }
             for (const handler of all) handler(node);
             for (const handler of enter.get(node.type) ?? []) handler(node);
-            for (const child of children.get(node) ?? []) visit(child);
-            for (const handler of leave.get(node.type) ?? []) handler(node);
-        };
-        visit(source.program);
+            pending.push({ node, leaving: true });
+            const list = children.get(node) ?? [];
+            for (let index = list.length - 1; index >= 0; index--)
+                pending.push({ node: list[index] as Node, leaving: false });
+        }
 
         return runs;
     }

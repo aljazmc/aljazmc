@@ -14,6 +14,13 @@ const outside =
     "`super` is only valid inside of a class constructor of a subclass.";
 const withoutExtends = "super() is only valid in derived class constructors";
 
+/** A node to visit, in the class it is in and the class whose constructor it is in. */
+type Visit = [
+    node: Node,
+    inClass: Class | undefined,
+    constructorOf: Class | null,
+];
+
 /**
  * Finds `super` where Biome rejects it: a `super()` call outside a
  * constructor, looking through arrow functions, is an error of the parser,
@@ -24,36 +31,40 @@ export default function superErrors(program: Node): SuperError[] {
     const errors: SuperError[] = [];
     /**
      * Visits a node in the class it is in, if any, and the class whose
-     * constructor it is in, null in other functions, fields and blocks.
+     * constructor it is in, null in other functions, fields and blocks;
+     * returns the visits of its children.
      */
     const visit = (
         node: Node,
         inClass: Class | undefined,
         constructorOf: Class | null,
-    ): void => {
+    ): Visit[] => {
+        const children = (
+            of: Node,
+            inside = inClass,
+            constructs = constructorOf,
+        ) =>
+            Walker.children(of).map(
+                (child): Visit => [child, inside, constructs],
+            );
         switch (node.type) {
             case "ClassDeclaration":
-            case "ClassExpression":
-                if (node.superClass)
-                    visit(node.superClass, inClass, constructorOf);
-                for (const member of node.body.body) {
-                    if (
-                        member.type === "MethodDefinition" &&
+            case "ClassExpression": {
+                const visits: Visit[] = node.superClass
+                    ? [[node.superClass, inClass, constructorOf]]
+                    : [];
+                for (const member of node.body.body)
+                    visits.push(
+                        ...(member.type === "MethodDefinition" &&
                         member.kind === "constructor"
-                    ) {
-                        for (const child of Walker.children(member.value))
-                            visit(child, node, node);
-                        continue;
-                    }
-                    for (const child of Walker.children(member))
-                        visit(child, node, null);
-                }
-                return;
+                            ? children(member.value, node, node)
+                            : children(member, node, null)),
+                    );
+                return visits;
+            }
             case "FunctionDeclaration":
             case "FunctionExpression":
-                for (const child of Walker.children(node))
-                    visit(child, inClass, null);
-                return;
+                return children(node, inClass, null);
             case "CallExpression":
                 if (node.callee.type === "Super") {
                     if (!constructorOf)
@@ -69,9 +80,9 @@ export default function superErrors(program: Node): SuperError[] {
                                 "syntax/correctness/noSuperWithoutExtends",
                             message: withoutExtends,
                         });
-                    for (const argument of node.arguments)
-                        visit(argument, inClass, constructorOf);
-                    return;
+                    return node.arguments.map(
+                        (argument): Visit => [argument, inClass, constructorOf],
+                    );
                 }
                 break;
             case "Super":
@@ -81,11 +92,14 @@ export default function superErrors(program: Node): SuperError[] {
                         category: "syntax/correctness/noSuperWithoutExtends",
                         message: withoutExtends,
                     });
-                return;
+                return [];
         }
-        for (const child of Walker.children(node))
-            visit(child, inClass, constructorOf);
+        return children(node);
     };
-    visit(program, undefined, null);
+    // in a loop, as a long chain or sum is as deep as it is long, the
+    // children of a node in their order
+    const pending: Visit[] = [[program, undefined, null]];
+    while (pending.length > 0)
+        pending.push(...visit(...(pending.pop() as Visit)).reverse());
     return errors;
 }

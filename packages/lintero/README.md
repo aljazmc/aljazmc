@@ -11,7 +11,7 @@
 [![Third-party dependencies: none](https://img.shields.io/badge/third--party%20dependencies-none-brightgreen)](package.json)
 [![Biome 2.6.6 compatible](https://img.shields.io/badge/Biome-2.6.6%20compatible-60a5fa?logo=biome&logoColor=white)](https://biomejs.dev/linter/)
 [![Rules: 287](https://img.shields.io/badge/rules-287-8b5cf6)](#rules)
-[![Tests](https://img.shields.io/badge/tests-2011%20passing-brightgreen)](#tests)
+[![Tests](https://img.shields.io/badge/tests-2012%20passing-brightgreen)](#tests)
 [![TypeScript 7](https://img.shields.io/badge/TypeScript-7%20strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 A dependency-free linter for CSS, HTML, JavaScript, JSON, JSX, Markdown
@@ -665,14 +665,14 @@ source
 ## Tests
 
 ```sh
-docker compose run --rm node yarn t:lintero       # all 2,011 tests
+docker compose run --rm node yarn t:lintero       # all 2,012 tests
 docker compose run --rm node yarn tunit:lintero   # the unit tests only
 docker compose run --rm node yarn te2e:lintero    # the end-to-end tests only
 docker compose run --rm node yarn tperf:lintero   # the performance tests
 docker compose run --rm node yarn record:lintero  # records Biome 2.6.6 again
 ```
 
-2,011 tests, run by [testero](../testero), one `test` a file, named for
+2,012 tests, run by [testero](../testero), one `test` a file, named for
 what it checks, in a folder of `tests/unit/` for each subject. The Biome
 cases are table-driven with `test.each`, so one `test` in the source can be
 many tests in the results:
@@ -686,7 +686,7 @@ many tests in the results:
 | `suppressions`     | 4     | `lintero-ignore` comments, and unused or malformed ones reported.        |
 | `fixes`            | 5     | Safe and unsafe fixes, and the code they write.                          |
 | `organize-imports` | 6     | Its settings, reports and suppressions, and comments Biome drops.        |
-| `regressions`      | 2     | Bugs found once, kept from coming back.                                  |
+| `regressions`      | 3     | Bugs found once, kept from coming back.                                  |
 
 The cases are in `tests/biome/cases.ts`, and what Biome 2.6.6 itself
 reported for them in `tests/biome/biome-2.6.6.json`, recorded by

@@ -34,7 +34,8 @@ const reads = (
         accessors: Set<string>;
     },
 ): void => {
-    for (const child of Walker.children(node)) {
+    for (const child of Walker.descendants(node)) {
+        if (child === node) continue;
         if (child.type === "MemberExpression") {
             const name = Nodes.key(child.property, child.computed);
             if (name === undefined) {
@@ -65,7 +66,6 @@ const reads = (
             )
                 names.dynamic = true;
         }
-        reads(context, child, names);
     }
 };
 

@@ -1,13 +1,21 @@
 import type { Node } from "@aljazmc/syntax";
 import { rule } from "../../rules.js";
 
-/** The operands of a chain of `+`, left to right. */
-const operands = (node: Node): Node[] =>
-    node.type === "BinaryExpression" &&
-    node.operator === "+" &&
-    !node.parenthesized
-        ? [...operands(node.left), node.right]
-        : [node];
+/** The operands of a chain of `+`, left to right, in a loop down the chain. */
+const operands = (node: Node): Node[] => {
+    const found: Node[] = [];
+    let first = node;
+    while (
+        first.type === "BinaryExpression" &&
+        first.operator === "+" &&
+        !first.parenthesized
+    ) {
+        found.push(first.right);
+        first = first.left;
+    }
+    found.push(first);
+    return found.reverse();
+};
 
 const string = (node: Node) =>
     node.type === "StringLiteral" || node.type === "TemplateLiteral";

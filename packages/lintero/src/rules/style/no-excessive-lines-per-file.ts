@@ -32,16 +32,13 @@ function tokens(root: Html.Root): [number, number][] {
  */
 function multiline(program: Node): [number, number][] {
     const ranges: [number, number][] = [];
-    const visit = (node: Node) => {
+    for (const node of Walker.descendants(program))
         if (
             node.type === "TemplateElement" ||
             node.type === "StringLiteral" ||
             node.type === "JSXText"
         )
             ranges.push([node.start, node.end]);
-        for (const child of Walker.children(node)) visit(child);
-    };
-    visit(program);
     return ranges;
 }
 

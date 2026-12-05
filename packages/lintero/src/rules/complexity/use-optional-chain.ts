@@ -101,16 +101,22 @@ const literal = (node: Node): boolean =>
     node.type === "BooleanLiteral" ||
     (node.type === "TemplateLiteral" && node.expressions.length === 0);
 
-/** The operands of a chain like `a && b && c`, up to parentheses. */
-const operands = (node: Node, operator: string, root = true): Node[] =>
-    node.type === "LogicalExpression" &&
-    node.operator === operator &&
-    (root || !node.parenthesized)
-        ? [
-              ...operands(node.left, operator, false),
-              ...operands(node.right, operator, false),
-          ]
-        : [node];
+/** The operands of a chain like `a && b && c`, up to parentheses, in a loop. */
+const operands = (node: Node, operator: string): Node[] => {
+    const found: Node[] = [];
+    const pending = [node];
+    while (pending.length > 0) {
+        const next = pending.pop() as Node;
+        if (
+            next.type === "LogicalExpression" &&
+            next.operator === operator &&
+            (next === node || !next.parenthesized)
+        )
+            pending.push(next.right, next.left);
+        else found.push(next);
+    }
+    return found;
+};
 
 export default rule({
     name: "useOptionalChain",

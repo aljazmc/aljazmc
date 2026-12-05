@@ -5,12 +5,18 @@ import { rule } from "../../rules.js";
 
 /** Bare `return;` statements of a function, not of nested ones. */
 const bareReturns = (node: Node, found: Node[]): Node[] => {
-    for (const child of Walker.children(node)) {
-        if (Nodes.isFunction(child) || child.type === "ClassBody") continue;
-        if (child.type === "ReturnStatement" && !child.argument)
+    for (const child of Walker.descendants(
+        node,
+        (inner) =>
+            inner === node ||
+            (!Nodes.isFunction(inner) && inner.type !== "ClassBody"),
+    ))
+        if (
+            child !== node &&
+            child.type === "ReturnStatement" &&
+            !child.argument
+        )
             found.push(child);
-        bareReturns(child, found);
-    }
     return found;
 };
 

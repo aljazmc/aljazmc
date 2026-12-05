@@ -42,4 +42,24 @@ export default class Walker {
                 return children.sort(compare);
         return children;
     }
+
+    /**
+     * The node and the nodes in it, outer ones first and in source order,
+     * going into the children of those `enter` lets in. In a loop, not by
+     * recursion, as a long chain or sum is as deep as it is long.
+     */
+    static *descendants(
+        node: Node,
+        enter: (node: Node) => boolean = () => true,
+    ): Generator<Node> {
+        const pending = [node];
+        while (pending.length > 0) {
+            const next = pending.pop() as Node;
+            yield next;
+            if (!enter(next)) continue;
+            const children = Walker.children(next);
+            for (let index = children.length - 1; index >= 0; index--)
+                pending.push(children[index] as Node);
+        }
+    }
 }

@@ -60,16 +60,18 @@ export default rule<{ ignore?: string[] }>({
 
         /** Whether a return in the function may run before the call. */
         const returnsBefore = (fn: Node, call: Node): boolean => {
-            const visit = (node: Node): boolean => {
-                if (node !== fn && Nodes.isFunction(node)) return false;
-                if (node.start >= call.start) return false;
-                if (node.type === "ReturnStatement" && node.end <= call.start)
+            // the function before the call, not the functions in it
+            const before = (node: Node) =>
+                (node === fn || !Nodes.isFunction(node)) &&
+                node.start < call.start;
+            for (const node of Walker.descendants(fn, before))
+                if (
+                    before(node) &&
+                    node.type === "ReturnStatement" &&
+                    node.end <= call.start
+                )
                     return true;
-                for (const child of Walker.children(node))
-                    if (visit(child)) return true;
-                return false;
-            };
-            return visit(fn);
+            return false;
         };
 
         return {

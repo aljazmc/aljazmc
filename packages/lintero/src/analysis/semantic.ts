@@ -310,7 +310,59 @@ export default class Semantic {
             this.#visit(child, scope, mode);
     }
 
+    /**
+     * The operand a link of a chain is visited from first, with its mode:
+     * the left of a sum, the object of a member, the callee of a call.
+     */
+    static #first(node: Node, mode: Mode): [Node, Mode] | undefined {
+        switch (node.type) {
+            case "BinaryExpression":
+            case "LogicalExpression":
+                return [node.left, mode];
+            case "MemberExpression":
+                return [node.object, mode];
+            case "CallExpression":
+                return [node.callee, "value"];
+        }
+        return undefined;
+    }
+
+    /** Visits the rest of a link, after its first operand. */
+    #rest(node: Node, scope: Scope, mode: Mode): void {
+        if (
+            node.type === "BinaryExpression" ||
+            node.type === "LogicalExpression"
+        )
+            this.#visit(node.right, scope, mode);
+        else if (node.type === "MemberExpression") {
+            if (node.computed) this.#visit(node.property, scope, mode);
+        } else if (node.type === "CallExpression") {
+            if (node.typeArguments)
+                this.#visit(node.typeArguments, scope, "type");
+            this.#visitAll(node.arguments, scope);
+        }
+    }
+
     #visit(node: Node, scope: Scope, mode: Mode = "value"): void {
+        // a chain or a sum goes down to its first operand in a loop, then
+        // visits the rest of each link on the way back, not by recursion as
+        // deep as it is long
+        const link = Semantic.#first(node, mode);
+        if (link && Semantic.#first(...link)) {
+            const links: [Node, Mode][] = [[node, mode]];
+            let first = link;
+            for (let next = Semantic.#first(...first); next; ) {
+                links.push(first);
+                first = next;
+                next = Semantic.#first(...first);
+            }
+            this.#visit(first[0], scope, first[1]);
+            for (let index = links.length - 1; index >= 0; index--) {
+                const [each, eachMode] = links[index] as [Node, Mode];
+                this.#rest(each, scope, eachMode);
+            }
+            return;
+        }
         switch (node.type) {
             case "Program":
                 this.#visitAll(node.body, scope);

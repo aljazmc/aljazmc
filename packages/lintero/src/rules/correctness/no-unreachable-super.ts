@@ -65,27 +65,29 @@ export default rule({
             const targets: Target[] = [];
 
             /** Evaluates an expression in source order, its branches too. */
-            const scan = (node: Node, state: State) => {
-                if (scopes.includes(node.type)) return;
-                if (node.type === "ThisExpression") {
-                    if (state.has(0)) flag("this");
-                    return;
+            const scan = (root: Node, state: State) => {
+                // not into nested scopes, nor into `this`
+                const enter = (node: Node) =>
+                    !scopes.includes(node.type) &&
+                    node.type !== "ThisExpression";
+                for (const node of Walker.descendants(root, enter)) {
+                    if (scopes.includes(node.type)) continue;
+                    if (node.type === "ThisExpression") {
+                        if (state.has(0)) flag("this");
+                    } else if (
+                        node.type === "CallExpression" &&
+                        node.callee.type === "Super"
+                    ) {
+                        // its arguments come after, like Biome counts them
+                        if ([...state].some((count) => count > 0))
+                            flag("twice");
+                        const next = [...state].map((count) =>
+                            Math.min(count + 1, 2),
+                        );
+                        state.clear();
+                        for (const count of next) state.add(count);
+                    }
                 }
-                if (
-                    node.type === "CallExpression" &&
-                    node.callee.type === "Super"
-                ) {
-                    if ([...state].some((count) => count > 0)) flag("twice");
-                    const next = [...state].map((count) =>
-                        Math.min(count + 1, 2),
-                    );
-                    state.clear();
-                    for (const count of next) state.add(count);
-                    for (const argument of node.arguments)
-                        scan(argument, state);
-                    return;
-                }
-                for (const child of Walker.children(node)) scan(child, state);
             };
 
             const list = (

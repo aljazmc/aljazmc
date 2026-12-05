@@ -4,11 +4,14 @@ import { rule } from "../../rules.js";
 
 /** Return statements of a function body, not of nested functions or classes. */
 export const returns = (node: Node, found: Node[] = []): Node[] => {
-    for (const child of Walker.children(node)) {
-        if (Nodes.isFunction(child) || child.type === "ClassBody") continue;
-        if (child.type === "ReturnStatement") found.push(child);
-        returns(child, found);
-    }
+    for (const child of Walker.descendants(
+        node,
+        (inner) =>
+            inner === node ||
+            (!Nodes.isFunction(inner) && inner.type !== "ClassBody"),
+    ))
+        if (child !== node && child.type === "ReturnStatement")
+            found.push(child);
     return found;
 };
 

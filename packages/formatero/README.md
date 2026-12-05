@@ -230,7 +230,8 @@ and the input counts as formatted only where `biome format` found it so.
 
 The performance tests in `tests/performance/` run on their own: formatting
 an input 8 times larger may take at most 24 times longer, in TypeScript,
-Markdown, CSS, YAML and HTML, and for long chains, arrays, sums and calls.
+Markdown, CSS, YAML and HTML, and for long chains, arrays, sums and calls. A `.editorconfig` section
+glob of many `*` must match in time linear in the length of the name.
 Ratios, not times, so they hold on any machine.
 
 The end-to-end test in `tests/e2e/` runs the built command line on a case

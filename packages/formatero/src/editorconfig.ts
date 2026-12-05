@@ -1,9 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { Matcher } from "@aljazmc/config";
 import type { Shared } from "./rules.js";
 
 interface Section {
-    pattern: RegExp;
+    pattern: Matcher;
     properties: Map<string, string>;
 }
 
@@ -25,7 +26,7 @@ const paired = (glob: string): boolean => {
  * and `{1..3}` list alternatives, and a single unmatched brace makes every
  * brace literal. Globs without `/` match files in any folder.
  */
-export function editorconfigGlob(source: string): RegExp {
+export function editorconfigGlob(source: string): Matcher {
     const glob = source.replace(/^\//, "");
     const braces = paired(glob);
     const literal = (char: string) =>
@@ -119,7 +120,7 @@ export function editorconfigGlob(source: string): RegExp {
     // a leading `/` anchors the glob to the root, like any other `/`
     const anywhere =
         !source.includes("/") && glob !== "" && !glob.startsWith("**");
-    return new RegExp(`^${anywhere ? "(?:.*/)?" : ""}${regex}$`);
+    return new Matcher(`${anywhere ? "(?:.*/)?" : ""}${regex}`);
 }
 
 /** The rules taken from an `.editorconfig` in the root, nested ones are not read. */

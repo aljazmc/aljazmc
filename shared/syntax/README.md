@@ -71,11 +71,12 @@ const stream = parseYaml("a:\n  - b: 1 # c\n");
 docker compose run --rm node yarn t:syntax
 ```
 
-31 tests, run by [testero](../../packages/testero), each checking many
-sources: JavaScript, JSX and TypeScript, Markdown blocks and inlines by
-CommonMark, HTML, CSS and YAML, and regressions. formatero and lintero
-test the parser further, through 1,898 cases of their own that compare
-with Biome.
+31 tests, run by [testero](../../packages/testero), one `test` a file,
+each checking many sources, in a folder of `tests/unit/` for each
+language: `parser/` for JavaScript, JSX and TypeScript, `markdown/` for
+blocks and inlines by CommonMark, `html/`, `css/` and `yaml/`, and
+`regressions/`. formatero and lintero test the parser further, through
+2,093 cases of their own that compare with Biome.
 
 A change here is bundled into formatero and lintero, so run their tests
 too: `yarn t:formatero` and `yarn t:lintero`.

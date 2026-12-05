@@ -70,11 +70,11 @@ warning.
 docker compose run --rm node yarn t:config
 ```
 
-28 tests, run by [testero](../../packages/testero), in three files:
-`ignore.test.ts` and `includes.test.ts` for the patterns, and
-`config.test.ts` for loading and merging config files, `--config` and
-finding files on a temporary folder, symlinks and unreadable files
-included.
+28 tests, run by [testero](../../packages/testero), one `test` a file:
+`tests/unit/ignore/` and `tests/unit/includes/` for the patterns, and
+`tests/unit/config/` for loading and merging config files, with
+`config-option/` for `--config` and `files/` for finding files on a
+temporary folder, symlinks and unreadable files included.
 
 A change here is bundled into every package, so run the tests of the
 packages too: `yarn t:all`.

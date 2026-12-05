@@ -35,7 +35,7 @@ npx @aljazmc/testero --coverage
 - **Watch mode.** Reruns the tests a change concerns, following imports.
 - **Readable failures.** The message, a diff of the expected and received
   values, and the failing line of code.
-- **Self-hosted.** It runs all 2,141 tests of this repository, its own
+- **Self-hosted.** It runs all 2,340 tests of this repository, its own
   included.
 
 | Feature            | Description                                                             |
@@ -202,7 +202,8 @@ docker compose run --rm node yarn te2e:testero    # 12 end-to-end tests
 ```
 
 testero tests itself: the build in `bin/` runs the tests of the sources
-in `src/`.
+in `src/`, one `test` a file, in a folder for each module, like
+`tests/unit/expect/equality/` for `src/expect/equality.ts`.
 
 - **Unit tests** cover value formatting and diffs, deep equality, the
   matchers, mocks, `.each`, the runner with its hooks, focus and
@@ -212,7 +213,7 @@ in `src/`.
   `import.meta` and `__dirname`, imported globals, patterns, coverage
   with `lcov.info`, and the inputs watch mode follows.
 
-The same runner runs all 2,141 tests of this repository, see the
+The same runner runs all 2,340 tests of this repository, see the
 [root README](../../README.md#development).
 
 ## License

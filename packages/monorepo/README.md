@@ -149,17 +149,18 @@ git history
 docker compose run --rm node yarn t:monorepo
 ```
 
-32 tests, run by [testero](../testero). They create real git
-repositories, each with a bare `origin`, in temporary folders, so they
-need git but never touch the repository they run in:
+32 tests, run by [testero](../testero), one `test` a file, in a folder of
+`tests/unit/` for each subject. They create real git repositories, each
+with a bare `origin`, in temporary folders, so they need git but never
+touch the repository they run in:
 
-| Suite              | Checks                                                             |
-| ------------------ | ------------------------------------------------------------------ |
-| `bump`             | The bump of each commit type, breaking changes before 1.0.0 too.   |
-| `monorepo tags`    | Finding rebased commits and moving their tags, locally and remote. |
-| `monorepo version` | Changed packages and dependents, their commits, tags and pushes.   |
-| `setVersion`       | Writing a version into `package.json`, keeping its formatting.     |
-| `arguments`        | Commands and options, and the errors for wrong ones.               |
+| Folder        | Checks                                                             |
+| ------------- | ------------------------------------------------------------------ |
+| `bump`        | The bump of each commit type, breaking changes before 1.0.0 too.   |
+| `tags`        | Finding rebased commits and moving their tags, locally and remote. |
+| `version`     | Changed packages and dependents, their commits, tags and pushes.   |
+| `set-version` | Writing a version into `package.json`, keeping its formatting.     |
+| `arguments`   | Commands and options, and the errors for wrong ones.               |
 
 ## License
 

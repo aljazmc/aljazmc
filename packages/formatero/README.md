@@ -10,7 +10,7 @@
 [![Node.js](https://img.shields.io/node/v/@aljazmc/formatero?logo=nodedotjs&logoColor=white&color=5fa04e)](https://nodejs.org/)
 [![Third-party dependencies: none](https://img.shields.io/badge/third--party%20dependencies-none-brightgreen)](package.json)
 [![Biome 2.6.6 compatible](https://img.shields.io/badge/Biome-2.6.6%20compatible-60a5fa?logo=biome&logoColor=white)](https://biomejs.dev/formatter/)
-[![Tests](https://img.shields.io/badge/tests-270%20passing-brightgreen)](#tests)
+[![Tests](https://img.shields.io/badge/tests-154%20passing-brightgreen)](#tests)
 [![TypeScript 7](https://img.shields.io/badge/TypeScript-7%20strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 A dependency-free code formatter for CSS, HTML, JavaScript, JSON, JSX,
@@ -197,40 +197,40 @@ source
 ## Tests
 
 ```sh
-docker compose run --rm node yarn t:formatero       # all 270 tests
+docker compose run --rm node yarn t:formatero       # all 154 tests
 docker compose run --rm node yarn tunit:formatero   # the unit tests only
 docker compose run --rm node yarn te2e:formatero    # the end-to-end tests only
 docker compose run --rm node yarn record:formatero  # records Biome 2.6.6 again
 ```
 
-270 tests, run by [testero](../testero). Most of them are table-driven
-with `test.each`, so one `test` in the source can be many tests in the
-results:
+154 tests, run by [testero](../testero), one `test` a file, named for what
+it checks, in a folder of `tests/unit/` for each subject. The Biome cases
+are one table-driven `test.each`, so one `test` in the source can be many
+tests in the results:
 
-| Suite               | Tests | Checks                                                      |
-| ------------------- | ----- | ----------------------------------------------------------- |
-| `prints like Biome` | 117   | Each input prints as Biome prints it, and formats stably.   |
-| `layout`            | 3     | Groups, indentation and line breaks within the line width.  |
-| `errors`            | 3     | Files that do not parse, formatted with `formatWithErrors`. |
-| `files`             | 9     | Finding, checking and writing files on disk.                |
-| `editorconfig`      | 3     | Options read from `.editorconfig` and overridden by config. |
-| `lines`, `yaml`     | 10    | Line endings, final newlines and YAML's own cases.          |
-| `regressions`       | 7     | Bugs found once, kept from coming back.                     |
+| Folder         | Tests | Checks                                                       |
+| -------------- | ----- | ------------------------------------------------------------ |
+| `biome`        | 118   | Each case prints as Biome prints it, and every one recorded. |
+| `layout`       | 3     | Groups, indentation and line breaks within the line width.   |
+| `errors`       | 3     | Files that do not parse, formatted with `formatWithErrors`.  |
+| `files`        | 9     | Finding, checking and writing files on disk.                 |
+| `editorconfig` | 3     | Options read from `.editorconfig` and overridden by config.  |
+| `lines`        | 3     | Line endings and final newlines.                             |
+| `yaml`         | 7     | YAML's own cases.                                            |
+| `regressions`  | 7     | Bugs found once, kept from coming back.                      |
 
-Every Biome case is formatted twice: the expected output must come out
-unchanged, so formatting is idempotent.
+The cases are in `tests/biome/cases.ts`, and what Biome 2.6.6 itself did
+with them in `tests/biome/biome-2.6.6.json`, recorded by
+`yarn record:formatero`, which installs Biome into `.cache/`, never into
+the project; run it after adding or changing a case. Each case is tested
+once, against the recording: formatero must print what
+`biome format --write` wrote, formatting that again must change nothing,
+and the input counts as formatted only where `biome format` found it so.
 
-The cases are in `tests/biome.ts`. The end-to-end test runs the built command line on
-each of them, in a project of its own: checking must fail where `biome format` does,
-`--write` must write what `biome format --write` wrote, and checking again must pass.
-What Biome 2.6.6 itself did is recorded in `tests/e2e/biome-2.6.6.json` by
-`yarn record:formatero`, which installs Biome into `.cache/`, never into the project; run
-it after adding or changing a case.
-
-| Suite                        | Tests | Checks                                           |
-| ---------------------------- | ----- | ------------------------------------------------ |
-| `formats what Biome formats` | 117   | The check, the write and the output are Biome's. |
-| the recording                | 1     | Every case is recorded.                          |
+The end-to-end test in `tests/e2e/` runs the built command line on a case
+Biome formats and on one it leaves as it is: checking fails where
+`biome format` does, `--write` writes what `biome format --write` wrote,
+and checking again passes.
 
 ## License
 

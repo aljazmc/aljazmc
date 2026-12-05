@@ -11,7 +11,7 @@
 [![Third-party dependencies: none](https://img.shields.io/badge/third--party%20dependencies-none-brightgreen)](package.json)
 [![Biome 2.6.6 compatible](https://img.shields.io/badge/Biome-2.6.6%20compatible-60a5fa?logo=biome&logoColor=white)](https://biomejs.dev/linter/)
 [![Rules: 287](https://img.shields.io/badge/rules-287-8b5cf6)](#rules)
-[![Tests](https://img.shields.io/badge/tests-3985%20passing-brightgreen)](#tests)
+[![Tests](https://img.shields.io/badge/tests-2011%20passing-brightgreen)](#tests)
 [![TypeScript 7](https://img.shields.io/badge/TypeScript-7%20strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 A dependency-free linter for CSS, HTML, JavaScript, JSON, JSX, Markdown
@@ -622,16 +622,15 @@ and its domains, and the examples of its documentation.
 
 2. **Register it** in `src/rules/index.ts`: import it and add it to the list
    the file exports.
-3. **Add its cases** to `tests/biome.ts`, as `group/name`: Biome's examples,
-   valid ones with `expected: []`, and the edge cases you found. An
-   `expected` line is `line:column message`, as Biome prints it.
+3. **Add its cases** to `tests/biome/cases.ts`, as `group/name`: Biome's
+   examples, valid ones too, and the edge cases you found.
 4. **Record Biome** with `yarn record:lintero`. It installs Biome 2.6.6 into
    `.cache/`, runs it on each case in a project of its own and writes what
-   it reported to `tests/e2e/biome-2.6.6.json`, so the expected lines are
-   checked against Biome itself, not only against what you wrote.
-5. **Test** with `yarn t:lintero`: the unit tests lint every case with
-   lintero, and the end-to-end tests run the built command line on it and
-   compare the output and the exit code with the recording.
+   it reported to `tests/biome/biome-2.6.6.json`. That is what lintero must
+   report, so read the new lines: they are Biome's, not what you expect.
+5. **Test** with `yarn t:lintero`: the unit tests in `tests/unit/biome/`
+   lint every case with lintero and compare the diagnostics, with their
+   severity, place and category, with the recording.
 6. **Document it** with a row in the table of its group above, and count it:
    in that group's heading and in the table of groups, in the Rules badge
    and the features of this README, and in the two mentions of the root
@@ -666,38 +665,39 @@ source
 ## Tests
 
 ```sh
-docker compose run --rm node yarn t:lintero       # all 3,985 tests
+docker compose run --rm node yarn t:lintero       # all 2,011 tests
 docker compose run --rm node yarn tunit:lintero   # the unit tests only
 docker compose run --rm node yarn te2e:lintero    # the end-to-end tests only
 docker compose run --rm node yarn record:lintero  # records Biome 2.6.6 again
 ```
 
-3,985 tests, run by [testero](../testero). Most of them are table-driven
-with `test.each`, so one `test` in the source can be many tests in the
-results:
+2,011 tests, run by [testero](../testero), one `test` a file, named for
+what it checks, in a folder of `tests/unit/` for each subject. The Biome
+cases are table-driven with `test.each`, so one `test` in the source can be
+many tests in the results:
 
-| Suite                | Tests | Checks                                                              |
-| -------------------- | ----- | ------------------------------------------------------------------- |
-| `reports like Biome` | 1,909 | Each rule reports Biome's diagnostics, at the same line and column. |
-| `settings`           | 6     | Presets, groups, levels and domains resolve to the right rules.     |
-| `scopes`             | 2     | Bindings and references, telling types from values.                 |
-| `files`              | 7     | Finding, linting and fixing files on disk.                          |
-| `suppressions`       | 4     | `lintero-ignore` comments, and unused or malformed ones reported.   |
-| `fixes`              | 5     | Safe and unsafe fixes, and the code they write.                     |
-| `organizeImports`    | 73    | Sorting and merging imports and exports like Biome.                 |
-| `regressions`        | 2     | Bugs found once, kept from coming back.                             |
+| Folder             | Tests | Checks                                                                   |
+| ------------------ | ----- | ------------------------------------------------------------------------ |
+| `biome`            | 1,977 | Each rule reports Biome's diagnostics, imports are organized like Biome. |
+| `settings`         | 6     | Presets, groups, levels and domains resolve to the right rules.          |
+| `scopes`           | 2     | Bindings and references, telling types from values.                      |
+| `files`            | 7     | Finding, linting and fixing files on disk.                               |
+| `suppressions`     | 4     | `lintero-ignore` comments, and unused or malformed ones reported.        |
+| `fixes`            | 5     | Safe and unsafe fixes, and the code they write.                          |
+| `organize-imports` | 6     | Its settings, reports and suppressions, and comments Biome drops.        |
+| `regressions`      | 2     | Bugs found once, kept from coming back.                                  |
 
-The cases are in `tests/biome.ts`. The end-to-end test runs the built command line on
-each of them, in a project of its own, and compares what it prints, how it exits and
-what `--write` writes with what Biome 2.6.6 itself did, recorded in
-`tests/e2e/biome-2.6.6.json` by `yarn record:lintero`. Recording installs Biome into
-`.cache/`, never into the project; run it after adding or changing a case.
+The cases are in `tests/biome/cases.ts`, and what Biome 2.6.6 itself
+reported for them in `tests/biome/biome-2.6.6.json`, recorded by
+`yarn record:lintero`, which installs Biome into `.cache/`, never into the
+project; run it after adding or changing a case. Each case is tested once,
+against the recording: lintero must print Biome's lines, with the same
+severity, place, category and message, and organize each module as
+`biome check --write` does, which organizing again must not change.
 
-| Suite                          | Tests | Checks                                                            |
-| ------------------------------ | ----- | ----------------------------------------------------------------- |
-| `reports what Biome reports`   | 1,909 | The diagnostics and the exit code of each case are Biome's.       |
-| `organizes imports like Biome` | 67    | `--write` writes what `biome check --write` does, reported there. |
-| the recording                  | 1     | Every case is recorded.                                           |
+The end-to-end tests in `tests/e2e/` run the built command line on a few of
+the cases: it prints what Biome reports and exits with an error only for
+errors, and `--write` organizes imports like `biome check --write`.
 
 ## License
 

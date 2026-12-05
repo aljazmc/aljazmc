@@ -2,8 +2,8 @@
  * Draws `.github/assets/terminal.svg`, the session at the top of README.md,
  * from a real run of the built lintero and formatero on a small module, so
  * the picture shows what the tools print. It is drawn as formatero formats
- * it, indented by 4 like the rest of the repository. `tests/terminal.test.ts` fails
- * when it is out of date; draw it again with `yarn b:formatero &&
+ * it, indented by 4 like the rest of the repository. A test in
+ * `tests/terminal/` fails when it is out of date; draw it again with `yarn b:formatero &&
  * yarn b:lintero && node .github/scripts/terminal.ts`.
  */
 import { execFileSync } from "node:child_process";

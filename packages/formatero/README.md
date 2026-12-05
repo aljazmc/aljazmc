@@ -10,7 +10,7 @@
 [![Node.js](https://img.shields.io/node/v/@aljazmc/formatero?logo=nodedotjs&logoColor=white&color=5fa04e)](https://nodejs.org/)
 [![Third-party dependencies: none](https://img.shields.io/badge/third--party%20dependencies-none-brightgreen)](package.json)
 [![Biome 2.6.6 compatible](https://img.shields.io/badge/Biome-2.6.6%20compatible-60a5fa?logo=biome&logoColor=white)](https://biomejs.dev/formatter/)
-[![Tests](https://img.shields.io/badge/tests-154%20passing-brightgreen)](#tests)
+[![Tests](https://img.shields.io/badge/tests-155%20passing-brightgreen)](#tests)
 [![TypeScript 7](https://img.shields.io/badge/TypeScript-7%20strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 A dependency-free code formatter for CSS, HTML, JavaScript, JSON, JSX,
@@ -197,14 +197,14 @@ source
 ## Tests
 
 ```sh
-docker compose run --rm node yarn t:formatero       # all 154 tests
+docker compose run --rm node yarn t:formatero       # all 155 tests
 docker compose run --rm node yarn tunit:formatero   # the unit tests only
 docker compose run --rm node yarn te2e:formatero    # the end-to-end tests only
 docker compose run --rm node yarn tperf:formatero   # the performance tests
 docker compose run --rm node yarn record:formatero  # records Biome 2.6.6 again
 ```
 
-154 tests, run by [testero](../testero), one `test` a file, named for what
+155 tests, run by [testero](../testero), one `test` a file, named for what
 it checks, in a folder of `tests/unit/` for each subject. The Biome cases
 are one table-driven `test.each`, so one `test` in the source can be many
 tests in the results:
@@ -218,7 +218,7 @@ tests in the results:
 | `editorconfig` | 3     | Options read from `.editorconfig` and overridden by config.  |
 | `lines`        | 3     | Line endings and final newlines.                             |
 | `yaml`         | 7     | YAML's own cases.                                            |
-| `regressions`  | 7     | Bugs found once, kept from coming back.                      |
+| `regressions`  | 8     | Bugs found once, kept from coming back.                      |
 
 The cases are in `tests/biome/cases.ts`, and what Biome 2.6.6 itself did
 with them in `tests/biome/biome-2.6.6.json`, recorded by

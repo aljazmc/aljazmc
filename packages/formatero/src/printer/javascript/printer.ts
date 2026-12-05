@@ -138,6 +138,20 @@ export default class Printer {
         }
     }
 
+    /**
+     * Enters a node like `within`, for printers that go down a long chain in
+     * a loop, not by recursion as deep as the chain is long; they `leave` it
+     * again, also when printing fails.
+     */
+    enter(node: Node): void {
+        this.#path.push(node);
+    }
+
+    /** Leaves the node entered last. */
+    leave(): void {
+        this.#path.pop();
+    }
+
     /** Wraps a document with the node's leading and trailing comments. */
     withComments(node: Node, doc: Doc): Doc {
         return this.#comments(node, doc);

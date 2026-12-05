@@ -509,44 +509,60 @@ export default class Calls extends Section {
             this.arguments(node),
         ];
 
-        const collect = (node: Node): void => {
-            if (
-                node.type === "CallExpression" &&
-                (Nodes.isMemberish(node.callee) || Nodes.isCall(node.callee))
-            ) {
-                printedNodes.unshift({
-                    node,
-                    printed: [
-                        this.printer.withComments(node, callParts(node)),
-                        emptyLineAfter(node) ? hardline : "",
-                    ],
-                });
-                this.printer.within(node.callee, () => collect(node.callee));
-            } else if (Nodes.isMember(node)) {
-                printedNodes.unshift({
-                    node,
-                    needsParens: this.printer.needsParentheses(node),
-                    printed: this.printer.withComments(node, this.lookup(node)),
-                });
-                this.printer.within(node.object, () => collect(node.object));
-            } else if (node.type === "TSNonNullExpression") {
-                printedNodes.unshift({
-                    node,
-                    printed: this.printer.withComments(node, "!"),
-                });
-                this.printer.within(node.expression, () =>
-                    collect(node.expression),
-                );
-            } else {
-                printedNodes.unshift({
-                    node,
-                    printed: this.printer.printCurrent(),
-                });
+        /** The links of the chain from the callee of the root to its start, in a loop, as long as the chain is. */
+        const collect = (callee: Node): void => {
+            let entered = 0;
+            try {
+                for (let node: Node | undefined = callee; node; ) {
+                    this.printer.enter(node);
+                    entered++;
+                    if (
+                        node.type === "CallExpression" &&
+                        (Nodes.isMemberish(node.callee) ||
+                            Nodes.isCall(node.callee))
+                    ) {
+                        printedNodes.unshift({
+                            node,
+                            printed: [
+                                this.printer.withComments(
+                                    node,
+                                    callParts(node),
+                                ),
+                                emptyLineAfter(node) ? hardline : "",
+                            ],
+                        });
+                        node = node.callee;
+                    } else if (Nodes.isMember(node)) {
+                        printedNodes.unshift({
+                            node,
+                            needsParens: this.printer.needsParentheses(node),
+                            printed: this.printer.withComments(
+                                node,
+                                this.lookup(node),
+                            ),
+                        });
+                        node = node.object;
+                    } else if (node.type === "TSNonNullExpression") {
+                        printedNodes.unshift({
+                            node,
+                            printed: this.printer.withComments(node, "!"),
+                        });
+                        node = node.expression;
+                    } else {
+                        printedNodes.unshift({
+                            node,
+                            printed: this.printer.printCurrent(),
+                        });
+                        node = undefined;
+                    }
+                }
+            } finally {
+                for (; entered > 0; entered--) this.printer.leave();
             }
         };
 
         printedNodes.unshift({ node: root, printed: callParts(root) });
-        this.printer.within(root.callee, () => collect(root.callee));
+        collect(root.callee);
 
         const groups = Calls.#groups(printedNodes);
         const shouldMerge = this.#shouldMerge(groups, isExpressionStatement);

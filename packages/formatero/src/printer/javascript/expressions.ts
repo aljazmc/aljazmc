@@ -970,7 +970,12 @@ export default class Expressions extends Section {
         return group([chain, indentIfBreak(parts.at(-1) as Doc, id)]);
     }
 
-    /** Flattens same precedence operands into parts with line breaks between them. */
+    /**
+     * Flattens same precedence operands into parts with line breaks between
+     * them. The operands flattened into the node are gone through in a loop
+     * down to the first, then each adds its right operand on the way back,
+     * so a long sum takes no recursion as deep as it is long.
+     */
     binaryParts(
         node: Node,
         nested: boolean,
@@ -978,18 +983,46 @@ export default class Expressions extends Section {
     ): Doc[] {
         if (!Nodes.isBinaryish(node)) return [group(this.print(node))];
 
-        const { left } = node;
-        let parts: Doc[] = [];
-        if (
-            Nodes.isBinaryish(left) &&
-            Nodes.shouldFlatten(node.operator, left.operator)
-        ) {
-            parts = this.printer.within(left, () =>
-                this.binaryParts(left, true, insideParenthesis),
-            );
-        } else {
-            parts.push(group(this.print(left)));
+        const chain = [node];
+        let first = node;
+        let entered = 0;
+        try {
+            while (
+                Nodes.isBinaryish(first.left) &&
+                Nodes.shouldFlatten(first.operator, first.left.operator)
+            ) {
+                first = first.left;
+                this.printer.enter(first);
+                entered++;
+                chain.push(first);
+            }
+            let parts: Doc[] = [group(this.print(first.left))];
+            for (let index = chain.length - 1; index >= 0; index--) {
+                parts = this.#binaryPart(
+                    chain[index] as typeof node,
+                    parts,
+                    index > 0 || nested,
+                    insideParenthesis,
+                );
+                if (index > 0) {
+                    this.printer.leave();
+                    entered--;
+                }
+            }
+            return parts;
+        } finally {
+            for (; entered > 0; entered--) this.printer.leave();
         }
+    }
+
+    /** Adds the operator and the right operand of a node to the parts of its left operand. */
+    #binaryPart(
+        node: NodeOf<"BinaryExpression" | "LogicalExpression">,
+        parts: Doc[],
+        nested: boolean,
+        insideParenthesis: boolean,
+    ): Doc[] {
+        const { left } = node;
 
         const inline = Nodes.shouldInlineLogical(node);
         const before = this.options.operatorLinebreak === "before";

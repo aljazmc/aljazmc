@@ -85,7 +85,7 @@ export function folders(fix: Fix): string[] {
 /**
  * Checks a fix: it changes a test, and with the rest of it undone, the
  * tests of the folders it changed fail. `run` runs those tests and returns
- * whether they passed. The checkout is left at the commit it was at.
+ * whether they passed. The checkout is left at the branch or commit it was at.
  */
 export function check(
     cwd: string,
@@ -98,7 +98,12 @@ export function check(
             fix,
             problem: "it changes only tests, there is nothing to undo",
         };
-    const head = git(cwd, ["rev-parse", "HEAD"]);
+    // the branch checked out, or the commit when HEAD is detached
+    const branch = spawnSync("git", ["symbolic-ref", "-q", "--short", "HEAD"], {
+        cwd,
+        encoding: "utf8",
+    }).stdout.trim();
+    const head = branch || git(cwd, ["rev-parse", "HEAD"]);
     try {
         git(cwd, ["checkout", "-q", "--detach", fix.hash]);
         // the fix undone, its tests kept

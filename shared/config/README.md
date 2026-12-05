@@ -8,7 +8,7 @@
 [![Last commit](https://img.shields.io/github/last-commit/aljazmc/aljazmc?path=shared%2Fconfig&label=last%20commit)](https://github.com/aljazmc/aljazmc/commits/main/shared/config)
 [![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen)](package.json)
 [![Bundled](https://img.shields.io/badge/bundled%20into-formatero%20·%20lintero%20·%20monorepo%20·%20testero-6e7781)](../../README.md#packages)
-[![Tests](https://img.shields.io/badge/tests-28%20passing-brightgreen)](#tests)
+[![Tests](https://img.shields.io/badge/tests-29%20passing-brightgreen)](#tests)
 [![TypeScript 7](https://img.shields.io/badge/TypeScript-7%20strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
 The configuration loader, file finder and glob matcher every `@aljazmc`
@@ -68,18 +68,18 @@ warning.
 
 ```sh
 docker compose run --rm node yarn t:config
-docker compose run --rm node yarn tperf:config   # the performance test
+docker compose run --rm node yarn tperf:config   # the performance tests
 ```
 
-28 tests, run by [testero](../../packages/testero), one `test` a file:
+29 tests, run by [testero](../../packages/testero), one `test` a file:
 `tests/unit/ignore/` and `tests/unit/includes/` for the patterns, and
 `tests/unit/config/` for loading and merging config files, with
 `config-option/` for `--config` and `files/` for finding files on a
 temporary folder, symlinks and unreadable files included.
 
-A performance test checks that matching paths grows linearly with their
-number. Globs with many `*` are left out for now: matching them grows
-exponentially with the length of the name.
+Two performance tests check that matching grows linearly: with the number
+of paths, and with the length of a name for globs of many `*`, which a
+regular expression would try every way of matching.
 
 A change here is bundled into every package, so run the tests of the
 packages too: `yarn t:all`.

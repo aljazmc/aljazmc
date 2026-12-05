@@ -69,6 +69,7 @@ const stream = parseYaml("a:\n  - b: 1 # c\n");
 
 ```sh
 docker compose run --rm node yarn t:syntax
+docker compose run --rm node yarn tperf:syntax   # the performance tests
 ```
 
 31 tests, run by [testero](../../packages/testero), one `test` a file,
@@ -77,6 +78,9 @@ language: `parser/` for JavaScript, JSX and TypeScript, `markdown/` for
 blocks and inlines by CommonMark, `html/`, `css/` and `yaml/`, and
 `regressions/`. formatero and lintero test the parser further, through
 2,093 cases of their own that compare with Biome.
+
+Two performance tests check that parsing grows linearly: with the source
+in every language, and with the length of chains, arrays, sums and calls.
 
 A change here is bundled into formatero and lintero, so run their tests
 too: `yarn t:formatero` and `yarn t:lintero`.

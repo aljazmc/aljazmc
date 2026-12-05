@@ -68,6 +68,7 @@ warning.
 
 ```sh
 docker compose run --rm node yarn t:config
+docker compose run --rm node yarn tperf:config   # the performance test
 ```
 
 28 tests, run by [testero](../../packages/testero), one `test` a file:
@@ -75,6 +76,10 @@ docker compose run --rm node yarn t:config
 `tests/unit/config/` for loading and merging config files, with
 `config-option/` for `--config` and `files/` for finding files on a
 temporary folder, symlinks and unreadable files included.
+
+A performance test checks that matching paths grows linearly with their
+number. Globs with many `*` are left out for now: matching them grows
+exponentially with the length of the name.
 
 A change here is bundled into every package, so run the tests of the
 packages too: `yarn t:all`.

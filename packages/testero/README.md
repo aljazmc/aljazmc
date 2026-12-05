@@ -199,6 +199,7 @@ counted, as V8 does not know them yet.
 docker compose run --rm node yarn t:testero       # all 59 tests
 docker compose run --rm node yarn tunit:testero   # 47 unit tests
 docker compose run --rm node yarn te2e:testero    # 12 end-to-end tests
+docker compose run --rm node yarn tperf:testero   # 4 performance tests
 ```
 
 testero tests itself: the build in `bin/` runs the tests of the sources
@@ -208,6 +209,8 @@ in `src/`, one `test` a file, in a folder for each module, like
 - **Unit tests** cover value formatting and diffs, deep equality, the
   matchers, mocks, `.each`, the runner with its hooks, focus and
   timeouts, the arguments, coverage and the watcher.
+- **Performance tests** check that running tests, and comparing and
+  printing values, grows linearly with their number and size.
 - **End-to-end tests** run testero on test files written to a temporary
   folder: compiling TypeScript, failure output with code frames,
   `import.meta` and `__dirname`, imported globals, patterns, coverage

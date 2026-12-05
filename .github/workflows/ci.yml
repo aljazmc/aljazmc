@@ -131,6 +131,20 @@ jobs:
                   path: coverage/
                   if-no-files-found: ignore
 
+    # the performance tests on their own, that the time of the work grows
+    # linearly with its input
+    performance:
+        runs-on: ubuntu-26.04
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v7
+
+            - name: Setup
+              uses: ./.github/actions/setup
+
+            - name: Measure the growth
+              run: yarn tperf:all
+
     # the quick start of README.md as written, with the packages from npm:
     # installing them, listing the unformatted files, formatting them, after
     # which nothing is left to list
@@ -227,7 +241,7 @@ jobs:
 
     # a failing scheduled run opens an issue, or comments on the open one
     report:
-        needs: [ci, coverage, quickstart, fixes]
+        needs: [ci, coverage, performance, quickstart, fixes]
         if: failure() && github.event_name == 'schedule'
         runs-on: ubuntu-26.04
         permissions:

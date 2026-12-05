@@ -668,6 +668,7 @@ source
 docker compose run --rm node yarn t:lintero       # all 2,011 tests
 docker compose run --rm node yarn tunit:lintero   # the unit tests only
 docker compose run --rm node yarn te2e:lintero    # the end-to-end tests only
+docker compose run --rm node yarn tperf:lintero   # the performance tests
 docker compose run --rm node yarn record:lintero  # records Biome 2.6.6 again
 ```
 
@@ -694,6 +695,10 @@ project; run it after adding or changing a case. Each case is tested once,
 against the recording: lintero must print Biome's lines, with the same
 severity, place, category and message, and organize each module as
 `biome check --write` does, which organizing again must not change.
+
+The performance tests in `tests/performance/` run on their own: linting an
+input 8 times larger with every rule, in TypeScript, CSS and Markdown, and
+organizing 8 times more imports, may take at most 24 times longer.
 
 The end-to-end tests in `tests/e2e/` run the built command line on a few of
 the cases: it prints what Biome reports and exits with an error only for

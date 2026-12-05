@@ -200,6 +200,7 @@ source
 docker compose run --rm node yarn t:formatero       # all 154 tests
 docker compose run --rm node yarn tunit:formatero   # the unit tests only
 docker compose run --rm node yarn te2e:formatero    # the end-to-end tests only
+docker compose run --rm node yarn tperf:formatero   # the performance tests
 docker compose run --rm node yarn record:formatero  # records Biome 2.6.6 again
 ```
 
@@ -226,6 +227,11 @@ the project; run it after adding or changing a case. Each case is tested
 once, against the recording: formatero must print what
 `biome format --write` wrote, formatting that again must change nothing,
 and the input counts as formatted only where `biome format` found it so.
+
+The performance tests in `tests/performance/` run on their own: formatting
+an input 8 times larger may take at most 24 times longer, in TypeScript,
+Markdown, CSS, YAML and HTML, and for long chains, arrays, sums and calls.
+Ratios, not times, so they hold on any machine.
 
 The end-to-end test in `tests/e2e/` runs the built command line on a case
 Biome formats and on one it leaves as it is: checking fails where

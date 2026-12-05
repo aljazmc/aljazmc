@@ -137,12 +137,21 @@ if (import.meta.main) {
             console.log(
                 `::group::${fix.hash.slice(0, 7)} ${fix.subject}, without the fix`,
             );
-            const tests = spawnSync(process.execPath, [runner, ...dirs], {
-                cwd,
-                stdio: "inherit",
-            });
+            const passes = (env: Record<string, string> = {}) =>
+                spawnSync(process.execPath, [runner, ...dirs], {
+                    cwd,
+                    stdio: "inherit",
+                    env: { ...process.env, ...env },
+                }).status === 0;
+            // the performance tests run only on their own, when the fix has one
+            const passed =
+                passes() &&
+                (!fix.tests.some((path) =>
+                    path.includes("tests/performance/"),
+                ) ||
+                    passes({ PERFORMANCE: "1" }));
             console.log("::endgroup::");
-            return tests.status === 0;
+            return passed;
         }),
     );
     // the command lines as they are at HEAD again

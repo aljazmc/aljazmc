@@ -160,6 +160,7 @@ prefixes also have `<prefix>:all`.
 | `p:`     | Publishes to npm.                           |
 | `t:`     | Runs the tests.                             |
 | `te2e:`  | Runs the end-to-end tests.                  |
+| `tperf:` | Runs the performance tests, on their own.   |
 | `tunit:` | Runs the unit tests.                        |
 
 | Script             | Description                                            |
@@ -178,6 +179,7 @@ prefixes also have `<prefix>:all`.
 push to main, ci.yml
 ├─> yarn c:<package>   checks each changed package, and the release script
 ├─> coverage           all tests, with the coverage in the job summary
+├─> performance        the time of the work grows linearly with its input
 ├─> quickstart         the quick start above, with the packages from npm
 └─> fixes              each fix has a test that fails without it
 
@@ -214,6 +216,7 @@ see `.github/scripts/fixes.ts`.
 | `packages/<name>/`    | Published packages, each with `src/`, `tests/` and README. |
 | `project.sh`          | Creates the container and runs the checks.                 |
 | `shared/<name>/`      | Code bundled into the packages.                            |
+| `tests/`              | Sources and timing shared by the performance tests.        |
 
 ## Troubleshooting
 

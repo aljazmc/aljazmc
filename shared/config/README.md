@@ -11,15 +11,15 @@
 [![Tests](https://img.shields.io/badge/tests-30%20passing-brightgreen)](#tests)
 [![TypeScript 7](https://img.shields.io/badge/TypeScript-7%20strict-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 
-The configuration loader, file finder and glob matcher every `@aljazmc`
-tool shares. Each tool ships its defaults, and `<tool>.config.ts` (or
+The configuration loader, file finder and glob matcher shared by every
+`@aljazmc` tool. Each tool ships its defaults, and `<tool>.config.ts` (or
 `.js`) in the current directory overrides them key by key. esbuild bundles
 this code into each package; it is published on npm only for its types.
 
 ## Features
 
 - **TypeScript config files.** `<tool>.config.ts` or `.js`, merged deeply
-  over the defaults, with `--config` writing the defaults out.
+  over the defaults, with `--config` writing out the defaults.
 - **gitignore-like ignores.** Names, root-anchored paths, folder-only
   patterns, `**` and `{a,b}` alternatives.
 - **Biome-style includes.** The last matching glob decides, `!` excludes.
@@ -79,13 +79,13 @@ docker compose run --rm node yarn tperf:config   # the performance tests
 `config-option/` for `--config` and `files/` for finding files on a
 temporary folder, symlinks and unreadable files included.
 
-Two performance tests check that matching grows linearly: with the number
-of paths, and with the length of a name for globs of many `*`, which a
-regular expression would try every way of matching.
+Two performance tests check that matching scales linearly: with the number
+of paths, and with the length of a name for globs with many `*`, for which a
+regular expression would attempt every possible match.
 
-A change here is bundled into every package, so run the tests of the
-packages too: `yarn t:all`.
+A change here is bundled into every package, so run the packages' tests as
+well: `yarn t:all`.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE).

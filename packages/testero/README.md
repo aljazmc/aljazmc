@@ -16,8 +16,8 @@
 A [Jest](https://jestjs.io)-like test runner for JavaScript, JSX and
 TypeScript, written in TypeScript. It compiles tests with
 [esbuild](https://esbuild.github.io), its only third-party dependency, and
-speaks Jest's globals, matchers, mocks and config names, so Jest suites
-without module mocks, fake timers or snapshots run as they are.
+supports Jest's globals, matchers, mocks and configuration names, so Jest
+suites without module mocks, fake timers or snapshots run unchanged.
 
 ```sh
 npx @aljazmc/testero --coverage
@@ -30,13 +30,13 @@ npx @aljazmc/testero --coverage
   under the same names.
 - **TypeScript and JSX out of the box.** Every test file is bundled by
   esbuild, with no Babel or ts-jest to set up.
-- **Coverage.** Lines and functions the tests ran, from V8 and source
-  maps, as a table and `lcov.info`.
-- **Watch mode.** Reruns the tests a change concerns, following imports.
+- **Coverage.** Reports the lines and functions the tests executed, from V8
+  and source maps, as a table and as `lcov.info`.
+- **Watch mode.** Reruns the tests affected by a change, following imports.
 - **Readable failures.** The message, a diff of the expected and received
   values, and the failing line of code.
-- **Self-hosted.** It runs all 2,345 tests of this repository, its own
-  included.
+- **Self-hosted.** It runs all 2,345 tests of this repository, including its
+  own.
 
 | Feature            | Description                                                             |
 | ------------------ | ----------------------------------------------------------------------- |
@@ -76,17 +76,16 @@ Requires Node.js 22.18+, 24.2+, 25 or 26.
 | `testero --watch`       | Reruns the tests a changed file concerns.           |
 | `testero --watchAll`    | Reruns all tests when a file changes.               |
 
-`--watch` reruns a changed test file, and the ones that import a changed
-file, directly or not; `--watchAll` reruns every test file. Both run all
-of them first, then on changes to sources and JSON files that are not
-ignored. Each run is a process of its own, a change during a run restarts
-it. Press `a` to run all tests, Enter to run the last ones again and `q`
-to quit.
+`--watch` reruns a changed test file, and those that import a changed file,
+directly or indirectly; `--watchAll` reruns every test file. Both run all of
+them first, then on changes to sources and JSON files that are not ignored.
+Each run is a separate process, and a change during a run restarts it. Press
+`a` to run all tests, Enter to run the last ones again and `q` to quit.
 
-`--coverage` prints the lines and functions of each source the tests ran,
-and writes them to `lcov.info` in `coverageDirectory`. Test files and
-installed packages are left out; `collectCoverageFrom` limits the sources
-and adds the ones no test loads.
+`--coverage` prints the lines and functions of each source that the tests
+executed, and writes them to `lcov.info` in `coverageDirectory`. Test files
+and installed packages are left out; `collectCoverageFrom` limits the
+sources and adds the ones no test loads.
 
 ```text
 ---------------|---------|---------|------------------
@@ -195,8 +194,8 @@ test file
 
 Test files run sequentially in one process. There are no workers, module
 mocks, fake timers or snapshots. Coverage counts lines and functions, not
-statements or branches; functions inside one that never ran are not
-counted, as V8 does not know them yet.
+statements or branches; functions nested inside one that never ran are not
+counted, as V8 has not yet compiled them.
 
 ## Tests
 
@@ -207,23 +206,23 @@ docker compose run --rm node yarn te2e:testero    # 12 end-to-end tests
 docker compose run --rm node yarn tperf:testero   # 4 performance tests
 ```
 
-testero tests itself: the build in `bin/` runs the tests of the sources
-in `src/`, one `test` a file, in a folder for each module, like
+testero tests itself: the build in `bin/` runs the tests of the sources in
+`src/`, one `test` per file, in a folder for each module, like
 `tests/unit/expect/equality/` for `src/expect/equality.ts`.
 
 - **Unit tests** cover value formatting and diffs, deep equality, the
   matchers, mocks, `.each`, the runner with its hooks, focus and
   timeouts, the arguments, coverage and the watcher.
-- **Performance tests** check that running tests, and comparing and
-  printing values, grows linearly with their number and size.
+- **Performance tests** check that running tests, and comparing and printing
+  values, scale linearly with their number and size.
 - **End-to-end tests** run testero on test files written to a temporary
   folder: compiling TypeScript, failure output with code frames,
-  `import.meta` and `__dirname`, imported globals, patterns, coverage
-  with `lcov.info`, and the inputs watch mode follows.
+  `import.meta` and `__dirname`, imported globals, patterns, coverage with
+  `lcov.info`, and the inputs that watch mode follows.
 
-The same runner runs all 2,345 tests of this repository, see the
-[root README](../../README.md#development).
+The same runner executes all 2,345 tests of this repository; see the [root
+README](../../README.md#development).
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE).

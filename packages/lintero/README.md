@@ -26,16 +26,16 @@ npx @aljazmc/lintero --write
 ## Features
 
 - **287 rules in 8 groups.** Accessibility, complexity, correctness,
-  performance, security, style and suspicious code, plus nursery rules
-  that are still settling.
-- **Biome compatible.** Same rule names, configuration and diagnostics,
+  performance, security, style and suspicious code, plus nursery rules that
+  are still under development.
+- **Biome compatible.** The same rule names, configuration and diagnostics,
   checked against what Biome 2.6.6 itself reports for 1,976 test cases.
 - **Fixes.** `--write` applies the safe fixes, `--write --unsafe` the ones
   that may change what the code does.
 - **Organized imports.** Sorts and merges imports and exports like Biome's
   `organizeImports`, and keeps the comments Biome drops.
 - **Framework aware.** React, Next.js, Vue, Qwik, Solid, test runners and
-  more: their rules turn on when `package.json` depends on them.
+  more: their rules are enabled when `package.json` depends on them.
 - **Embedded languages.** Scripts and styles in HTML are linted as files
   of their own language.
 - **Nothing else to install.** No third-party packages: the parser is
@@ -77,8 +77,8 @@ Requires Node.js 22.18+, 24.2+, 25 or 26.
 warn: src/a.ts:3:8 lint/suspicious/noExplicitAny: Unexpected any. Specify a different type.
 ```
 
-Safe fixes keep what the code does. Unsafe fixes may change it, so review
-them before keeping them.
+Safe fixes preserve the behavior of the code. Unsafe fixes may change it, so
+review them before accepting them.
 
 ## Configuration
 
@@ -138,7 +138,7 @@ and the rule's `options`.
 
 ### Domains
 
-A domain's recommended rules turn on when the closest `package.json`
+A domain's recommended rules are enabled when the closest `package.json`
 depends on its package.
 
 | Domain        | Enabled by dependency                           | Rules |
@@ -170,7 +170,8 @@ Within a chunk:
 - Sources are sorted by kind: URLs, protocols like `node:`, packages,
   aliases like `#a` or `@/a`, then paths, nearest last.
 - Each kind is in natural order, `A < a < a9 < a10 < B`.
-- Statements of a source merge when one statement can say both.
+- Statements importing from the same source are merged when a single
+  statement can express both.
 - Names in braces and attributes are sorted.
 - Comments directly above a statement move with it.
 
@@ -202,9 +203,10 @@ Biome's `groups` option is not supported.
 
 When statements merge, Biome drops the comments of the second one, but lintero keeps them.
 
-Like Biome, a module is reported once, where its first issue is: a chunk out of order, names
-or attributes out of order, or a missing blank line. One issue is named, like
-`Sort the imported names.`, more are `Some imports or exports are not organized.`
+Like Biome, lintero reports a module once, at its first issue: a chunk out
+of order, names or attributes out of order, or a missing blank line. A
+single issue is reported by name, such as `Sort the imported names.`;
+several are reported as `Some imports or exports are not organized.`
 
 ### Suppressions
 
@@ -283,7 +285,7 @@ Accessibility of JSX and HTML: elements, ARIA roles and attributes, keyboard use
 
 ### complexity
 
-Code that can be simpler, with the same result. 36 rules.
+Code that can be simplified without changing the result. 36 rules.
 
 | Rule                               | Description                                                                              | Severity | Fix    | Recommended |
 | ---------------------------------- | ---------------------------------------------------------------------------------------- | -------- | ------ | ----------- |
@@ -326,7 +328,8 @@ Code that can be simpler, with the same result. 36 rules.
 
 ### correctness
 
-Code that is certainly wrong, or does not do what it seems to. 70 rules.
+Code that is certainly wrong, or does not do what it appears to do. 70
+rules.
 
 | Rule                                 | Description                                                                                | Severity | Fix    | Recommended     |
 | ------------------------------------ | ------------------------------------------------------------------------------------------ | -------- | ------ | --------------- |
@@ -403,7 +406,8 @@ Code that is certainly wrong, or does not do what it seems to. 70 rules.
 
 ### nursery
 
-New rules that may still change. No preset enables them, only their own level does. 23 rules.
+New rules that may still change. No preset enables them; only their own
+level does. 23 rules.
 
 | Rule                                     | Description                                                                                | Severity | Fix    | Recommended |
 | ---------------------------------------- | ------------------------------------------------------------------------------------------ | -------- | ------ | ----------- |
@@ -433,7 +437,7 @@ New rules that may still change. No preset enables them, only their own level do
 
 ### performance
 
-Code that is slower or bigger than it needs to be. 7 rules.
+Code that is slower or larger than necessary. 7 rules.
 
 | Rule                             | Description                                                                                | Severity | Fix    | Recommended |
 | -------------------------------- | ------------------------------------------------------------------------------------------ | -------- | ------ | ----------- |
@@ -447,7 +451,7 @@ Code that is slower or bigger than it needs to be. 7 rules.
 
 ### security
 
-Code that opens the way to attacks. 6 rules.
+Code that exposes the application to attacks. 6 rules.
 
 | Rule                                    | Description                                                                      | Severity | Fix  | Recommended |
 | --------------------------------------- | -------------------------------------------------------------------------------- | -------- | ---- | ----------- |
@@ -460,7 +464,7 @@ Code that opens the way to attacks. 6 rules.
 
 ### style
 
-A consistent way to write the same thing. 17 rules.
+A consistent way of writing the same construct. 17 rules.
 
 | Rule                            | Description                                                                             | Severity | Fix    | Recommended |
 | ------------------------------- | --------------------------------------------------------------------------------------- | -------- | ------ | ----------- |
@@ -589,7 +593,7 @@ and its domains, and the examples of its documentation.
    case. `create` returns a visitor: a function per node type, like
    `DebuggerStatement`, or `Program:exit` to run after the whole file.
    `context.report` reports a range with Biome's message, and a fix as text
-   edits, if the rule has one. `noDebugger` is a whole rule:
+   edits, if the rule has one. `noDebugger` is a complete rule:
 
    ```ts
    import { rule } from "../../rules.js";
@@ -616,9 +620,9 @@ and its domains, and the examples of its documentation.
    });
    ```
 
-   Beyond the node, `context` gives its `parent`, the `semantic` model of
-   scopes and references, and the rule's `options`, merged with the
-   defaults of `options` in the definition.
+   Beyond the node, `context` provides its `parent`, the `semantic` model of
+   scopes and references, and the rule's `options`, merged with the defaults
+   of `options` in the definition.
 
 2. **Register it** in `src/rules/index.ts`: import it and add it to the list
    the file exports.
@@ -626,8 +630,9 @@ and its domains, and the examples of its documentation.
    examples, valid ones too, and the edge cases you found.
 4. **Record Biome** with `yarn record:lintero`. It installs Biome 2.6.6 into
    `.cache/`, runs it on each case in a project of its own and writes what
-   it reported to `tests/biome/biome-2.6.6.json`. That is what lintero must
-   report, so read the new lines: they are Biome's, not what you expect.
+   it reported to `tests/biome/biome-2.6.6.json`. This is what lintero must
+   report, so review the new lines: they reflect Biome's behavior, not
+   necessarily what you expect.
 5. **Test** with `yarn t:lintero`: the unit tests in `tests/unit/biome/`
    lint every case with lintero and compare the diagnostics, with their
    severity, place and category, with the recording.
@@ -636,7 +641,7 @@ and its domains, and the examples of its documentation.
    and the features of this README, and in the two mentions of the root
    README.
 7. **Commit** it as `feat(lintero): add <name>`. CI releases a minor version
-   of lintero from it, and a fix of the rule later is a `fix:` commit with a
+   of lintero from it, and a later fix to the rule is a `fix:` commit with a
    case that fails without it.
 
 ## How it works
@@ -675,7 +680,7 @@ docker compose run --rm node yarn tperf:lintero   # the performance tests
 docker compose run --rm node yarn record:lintero  # records Biome 2.6.6 again
 ```
 
-2,012 tests, run by [testero](../testero), one `test` a file, named for
+2,012 tests, run by [testero](../testero), one `test` per file, named for
 what it checks, in a folder of `tests/unit/` for each subject. The Biome
 cases are table-driven with `test.each`, so one `test` in the source can be
 many tests in the results:
@@ -699,7 +704,7 @@ against the recording: lintero must print Biome's lines, with the same
 severity, place, category and message, and organize each module as
 `biome check --write` does, which organizing again must not change.
 
-The performance tests in `tests/performance/` run on their own: linting an
+The performance tests in `tests/performance/` run separately: linting an
 input 8 times larger with every rule, in TypeScript, CSS and Markdown, and
 organizing 8 times more imports, may take at most 24 times longer.
 
@@ -709,4 +714,4 @@ errors, and `--write` organizes imports like `biome check --write`.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE).

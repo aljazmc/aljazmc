@@ -13,10 +13,10 @@
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
 [![Tests](https://img.shields.io/badge/tests-32%20passing-brightgreen)](#tests)
 
-A dependency-free release tool for monorepos. It versions each package on
-its own from its [conventional commits](https://www.conventionalcommits.org),
-commits and tags the new versions, and moves the tags a rebase left on
-commits that no longer exist.
+A dependency-free release tool for monorepos. It versions each package
+independently from its [conventional
+commits](https://www.conventionalcommits.org), commits and tags the new
+versions, and moves tags that a rebase left on commits that no longer exist.
 
 ```sh
 npx @aljazmc/monorepo version --write --push
@@ -25,12 +25,11 @@ npx @aljazmc/monorepo version --write --push
 ## Features
 
 - **Independent versions.** Each package is bumped, committed and tagged
-  on its own, from the commits that touched its folder.
-- **Dependency aware.** A change to a `workspace:` dependency bumps the
-  packages that use it.
-- **Rebase recovery.** Finds where rebased commits went, by author, date
-  and subject or by patch id, and moves their tags there, locally and on
-  the remote.
+  independently, based on the commits that touched its folder.
+- **Dependency-aware.** A change to a `workspace:` dependency bumps the
+  packages that depend on it.
+- **Rebase recovery.** Locates rebased commits by author, date and subject,
+  or by patch ID, and moves their tags there, locally and on the remote.
 - **Safe pushes.** The branch and its tags are pushed atomically, all or
   nothing.
 - **Dry runs.** `--dry-run` prints every write, commit, tag and push,
@@ -70,7 +69,8 @@ mangled: v0.1.5 875b883 -> 1c9d2e4 (local, origin)
 
 ### In CI
 
-This repository runs it on every push to `main`, after the checks:
+This repository runs it on every push to `main`, after the checks have
+passed:
 
 ```
 push to main
@@ -81,10 +81,10 @@ push to main
 
 ## Versions
 
-Commits since a package's last tag count when they change its folder or
-a `workspace:` dependency. Packages are tagged `name@version`, the root
-`package.json` as `v<version>`. An untagged version counts commits since
-it was last changed, and is bumped or tagged as it is.
+Commits since a package's last tag count when they change its folder or a
+`workspace:` dependency. Packages are tagged `name@version`, the root
+`package.json` as `v<version>`. An untagged version counts commits since it
+was last changed, and is either bumped or tagged unchanged.
 
 | Commit type                                     | Bump                      |
 | ----------------------------------------------- | ------------------------- |
@@ -135,8 +135,9 @@ src/cli.ts         prints what the commands do, and their exit code
     └─> src/versions.ts  bumps, commits and tags the changed packages
 ```
 
-Each class gets what it works with in its constructor, `Git` being the only
-one that runs git and `Workspace` the only one that reads and writes files.
+Each class receives its dependencies in its constructor, `Git` being the
+only one that runs git and `Workspace` the only one that reads and writes
+files.
 
 | Module             | Description                                                    |
 | ------------------ | -------------------------------------------------------------- |
@@ -157,10 +158,10 @@ one that runs git and `Workspace` the only one that reads and writes files.
 docker compose run --rm node yarn t:monorepo
 ```
 
-32 tests, run by [testero](../testero), one `test` a file, in a folder of
-`tests/unit/` for each subject. They create real git repositories, each
-with a bare `origin`, in temporary folders, so they need git but never
-touch the repository they run in:
+32 tests, run by [testero](../testero), one `test` per file, in a folder of
+`tests/unit/` for each subject. They create real git repositories, each with
+a bare `origin`, in temporary folders, so they require git but never modify
+the repository they run in:
 
 | Folder        | Checks                                                             |
 | ------------- | ------------------------------------------------------------------ |
@@ -172,4 +173,4 @@ touch the repository they run in:
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE).

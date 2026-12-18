@@ -16,7 +16,7 @@
 A dependency-free code formatter for CSS, HTML, JavaScript, JSON, JSX,
 Markdown, TypeScript and YAML, written in TypeScript. It takes the same
 options as [Biome](https://biomejs.dev/) 2.6.6 and prints the same output,
-so a project formatted by Biome stays as it is.
+so a project already formatted by Biome remains unchanged.
 
 ```sh
 npx @aljazmc/formatero --write
@@ -24,17 +24,17 @@ npx @aljazmc/formatero --write
 
 ## Features
 
-- **Eight languages, one tool.** CSS, HTML, JavaScript, JSON, JSX,
-  Markdown, TypeScript and YAML, plus fenced code in Markdown and scripts
-  and styles in HTML, each by the rules of its own language.
+- **Eight languages, one tool.** CSS, HTML, JavaScript, JSON, JSX, Markdown,
+  TypeScript and YAML, as well as fenced code in Markdown and scripts and
+  styles in HTML, each according to the rules of its own language.
 - **Biome compatible.** The same output and the same option names,
   checked against what Biome 2.6.6 itself prints for 117 test cases.
-- **Lays out like Prettier and Biome.** Sources are reprinted from a
+- **Lays out code like Prettier and Biome.** Sources are reprinted from a
   syntax tree and broken to fit `lineWidth` with Wadler's algorithm.
 - **Tolerates errors.** With `formatWithErrors`, files that do not parse
   are still formatted by their tokens.
 - **Respects `.editorconfig`.** Indentation, line endings and the final
-  newline can come from it.
+  newline can be taken from it.
 - **Nothing else to install.** No third-party packages: the parser is
   [`@aljazmc/syntax`](../../shared/syntax), bundled in.
 
@@ -137,7 +137,8 @@ YAML is formatted like Biome formats it:
 
 - Collections are indented by `indentWidth`, sequences under keys too.
 - Single spaces go after `:` and `-` and before comments.
-- Quoted scalars get the preferred quotes when that needs no more escapes.
+- Quoted scalars receive the preferred quotes when that requires no
+  additional escapes.
 - Flow collections are spaced, and broken with trailing commas when long.
 - Block scalars move with their content.
 
@@ -145,11 +146,11 @@ YAML is always indented with spaces, as it has no tabs. Unless
 `yaml.bracketSpacing` is set, flow mappings follow `bracketSpacing` and
 flow sequences have no spaces, like Biome's defaults.
 
-Two things differ from Biome on purpose:
+Two behaviors deliberately differ from Biome:
 
 - When the indentation of a key with an indentation indicator, like `|2`,
-  changes, its content moves along with it. Biome leaves the content where
-  it was, which changes the value.
+  changes, its content moves along with it. Biome leaves the content in
+  place, which changes the value.
 - A comment deeper than an entry, after its block scalar, stays at the
   entry's indentation. Biome moves it to the first column, and moves it
   back when it formats the result again.
@@ -208,7 +209,7 @@ docker compose run --rm node yarn tperf:formatero   # the performance tests
 docker compose run --rm node yarn record:formatero  # records Biome 2.6.6 again
 ```
 
-155 tests, run by [testero](../testero), one `test` a file, named for what
+155 tests, run by [testero](../testero), one `test` per file, named for what
 it checks, in a folder of `tests/unit/` for each subject. The Biome cases
 are one table-driven `test.each`, so one `test` in the source can be many
 tests in the results:
@@ -226,17 +227,18 @@ tests in the results:
 
 The cases are in `tests/biome/cases.ts`, and what Biome 2.6.6 itself did
 with them in `tests/biome/biome-2.6.6.json`, recorded by
-`yarn record:formatero`, which installs Biome into `.cache/`, never into
-the project; run it after adding or changing a case. Each case is tested
-once, against the recording: formatero must print what
-`biome format --write` wrote, formatting that again must change nothing,
-and the input counts as formatted only where `biome format` found it so.
+`yarn record:formatero`, which installs Biome into `.cache/`, never into the
+project; run it after adding or changing a case. Each case is tested once,
+against the recording: formatero must print what `biome format --write`
+wrote, formatting that again must change nothing, and the input counts as
+formatted only where `biome format` considered it formatted.
 
-The performance tests in `tests/performance/` run on their own: formatting
-an input 8 times larger may take at most 24 times longer, in TypeScript,
-Markdown, CSS, YAML and HTML, and for long chains, arrays, sums and calls. A `.editorconfig` section
-glob of many `*` must match in time linear in the length of the name.
-Ratios, not times, so they hold on any machine.
+The performance tests in `tests/performance/` run separately: formatting an
+input 8 times larger may take at most 24 times longer, in TypeScript,
+Markdown, CSS, YAML and HTML, and for long chains, arrays, sums and calls. A
+`.editorconfig` section glob of many `*` must match in time linear in the
+length of the name. They compare ratios rather than times, so they hold on
+any machine.
 
 The end-to-end test in `tests/e2e/` runs the built command line on a case
 Biome formats and on one it leaves as it is: checking fails where
@@ -245,4 +247,4 @@ and checking again passes.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE).

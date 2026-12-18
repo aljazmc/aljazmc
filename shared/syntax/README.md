@@ -24,8 +24,8 @@ published on npm only for its types.
   generated grammars and no dependencies.
 - **ESTree trees.** JavaScript, JSX, TypeScript and JSON parse to ESTree,
   with Babel-style literals and TypeScript nodes.
-- **Comments kept.** Every parser keeps the comments, and HTML its
-  whitespace, as a formatter needs them.
+- **Comments preserved.** Every parser keeps the comments, and the HTML
+  parser its whitespace, as a formatter requires them.
 - **Precise errors.** Invalid sources throw a `ParseError` with the line
   and column of the problem; CSS can recover and list them instead.
 
@@ -72,19 +72,19 @@ docker compose run --rm node yarn t:syntax
 docker compose run --rm node yarn tperf:syntax   # the performance tests
 ```
 
-31 tests, run by [testero](../../packages/testero), one `test` a file,
-each checking many sources, in a folder of `tests/unit/` for each
-language: `parser/` for JavaScript, JSX and TypeScript, `markdown/` for
-blocks and inlines by CommonMark, `html/`, `css/` and `yaml/`, and
-`regressions/`. formatero and lintero test the parser further, through
-2,093 cases of their own that compare with Biome.
+31 tests, run by [testero](../../packages/testero), one `test` per file,
+each checking many sources, in a folder of `tests/unit/` for each language:
+`parser/` for JavaScript, JSX and TypeScript, `markdown/` for blocks and
+inlines by CommonMark, `html/`, `css/` and `yaml/`, and `regressions/`.
+formatero and lintero test the parser further through 2,093 cases of their
+own that are compared with Biome.
 
-Two performance tests check that parsing grows linearly: with the source
-in every language, and with the length of chains, arrays, sums and calls.
+Two performance tests check that parsing scales linearly: with the source in
+every language, and with the length of chains, arrays, sums and calls.
 
-A change here is bundled into formatero and lintero, so run their tests
-too: `yarn t:formatero` and `yarn t:lintero`.
+A change here is bundled into formatero and lintero, so run their tests as
+well: `yarn t:formatero` and `yarn t:lintero`.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE).

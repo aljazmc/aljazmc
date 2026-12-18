@@ -169,6 +169,7 @@ export default {
 ```
 test file
 ├─> src/transformer.ts   bundles it with esbuild, injecting the globals
+├─> src/file.ts          imports it with its globals and mocks, then runs it
 ├─> src/collector.ts     collects its suites and tests into a tree
 ├─> src/runner.ts        runs them, with hooks, timeouts and done callbacks
 ├─> src/reporter.ts      prints the results like Jest does
@@ -178,13 +179,17 @@ test file
 | Module               | Description                                                     |
 | -------------------- | --------------------------------------------------------------- |
 | `@aljazmc/config`    | Loads `testero.config.ts`, finds files and matches `testMatch`. |
+| `src/cli.ts`         | Runs a command line, or watch mode, and returns its exit code.  |
 | `src/collector.ts`   | Collects `describe`, `test` and hooks into a suite tree.        |
 | `src/coverage.ts`    | V8 coverage of the bundles, by their source maps, and lcov.     |
 | `src/expect`         | `expect`, matchers, deep equality and value diffs.              |
+| `src/file.ts`        | Runs one test file with its globals, expect and mocks.          |
 | `src/mock.ts`        | Mock functions and spies.                                       |
 | `src/reporter.ts`    | Prints results like Jest's default reporter.                    |
 | `src/runner.ts`      | Runs tests with focus, skips, hooks and timeouts.               |
+| `src/stray.ts`       | Fails the running test with errors thrown outside of it.        |
 | `src/testero.ts`     | Finds test files and runs them one after another.               |
+| `src/tracked.ts`     | Decides the files coverage is reported for.                     |
 | `src/transformer.ts` | Bundles test files with esbuild, packages stay external.        |
 | `src/watcher.ts`     | Reruns tests on changes, finding the ones a change concerns.    |
 

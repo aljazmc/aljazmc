@@ -14,7 +14,7 @@ export interface Tag {
     annotation?: { message: string; tagger: Signature; signed: boolean };
 }
 
-/** Runs git in a repository. */
+/** Runs git in a repository, the only way the other classes reach it. */
 export default class Git {
     readonly #directory: string;
 
@@ -37,6 +37,18 @@ export default class Git {
         }).trimEnd();
     }
 
+    /**
+     * The fields of the records a command prints, records ending with `\x01`
+     * and fields separated by `\x00`.
+     */
+    records(args: string[]): string[][] {
+        return this.run(args)
+            .split("\x01")
+            .map((record) => record.replace(/^\n/, ""))
+            .filter((record) => record !== "")
+            .map((record) => record.split("\x00"));
+    }
+
     /** The full hash of a commit, undefined when it does not exist here. */
     commit(revision: string): string | undefined {
         try {
@@ -48,6 +60,23 @@ export default class Git {
             ]);
         } catch {
             return undefined;
+        }
+    }
+
+    /** Every commit in the history of a revision. */
+    history(revision: string): Set<string> {
+        return new Set(
+            this.run(["rev-list", revision]).split("\n").filter(Boolean),
+        );
+    }
+
+    /** Whether a commit is in the history of a revision. */
+    contains(revision: string, commit: string): boolean {
+        try {
+            this.run(["merge-base", "--is-ancestor", commit, revision]);
+            return true;
+        } catch {
+            return false;
         }
     }
 
@@ -64,39 +93,37 @@ export default class Git {
             "%(contents)",
             "%(contents:signature)",
         ];
-        const output = this.run([
+        return this.records([
             "for-each-ref",
             "refs/tags",
             `--format=${fields.join("%00")}%01`,
-        ]);
-        return output
-            .split("\x01")
-            .map((record) => record.replace(/^\n/, ""))
-            .filter((record) => record !== "")
-            .map((record) => {
-                const [name = "", type, object = "", peeled = "", ...rest] =
-                    record.split("\x00");
-                if (type !== "tag") return { name, commit: object };
-                const [
-                    tagger = "",
-                    email = "",
-                    date = "",
-                    contents = "",
-                    signature = "",
-                ] = rest;
-                return {
-                    name,
-                    commit: peeled,
-                    annotation: {
-                        message: contents.slice(
-                            0,
-                            contents.length - signature.length,
-                        ),
-                        tagger: { name: tagger, email, date },
-                        signed: signature !== "",
-                    },
-                };
-            });
+        ]).map(
+            ([
+                name = "",
+                type,
+                object = "",
+                peeled = "",
+                tagger = "",
+                email = "",
+                date = "",
+                contents = "",
+                signature = "",
+            ]) =>
+                type === "tag"
+                    ? {
+                          name,
+                          commit: peeled,
+                          annotation: {
+                              message: contents.slice(
+                                  0,
+                                  contents.length - signature.length,
+                              ),
+                              tagger: { name: tagger, email, date },
+                              signed: signature !== "",
+                          },
+                      }
+                    : { name, commit: object },
+        );
     }
 
     /**
@@ -120,12 +147,7 @@ export default class Git {
                 line,
             );
             if (!match) continue;
-            const [, hash, name, peeled] = match as unknown as [
-                string,
-                string,
-                string,
-                string?,
-            ];
+            const [, hash = "", name = "", peeled] = match;
             // annotated tags are listed twice, the peeled line names the commit
             if (peeled || !tags.has(name)) tags.set(name, hash);
         }

@@ -1,45 +1,38 @@
 import type Git from "./git.js";
 
+/** Diffs as patch-id reads them, whatever the color and signature settings. */
+const plain = ["--no-color", "--no-show-signature"];
+
 /**
  * The commits a rebase made, findable by what it keeps of the commits it
  * replaced: the author, author date and subject, or else the change itself.
  */
 export default class History {
-    /** Every commit in the history of the branch. */
-    readonly commits: Set<string>;
     readonly #git: Git;
     readonly #byIdentity: Map<string, string | null>;
     readonly #byPatch: Map<string, string | null>;
-    /** Diffs as patch-id reads them, whatever the color and signature settings. */
-    static readonly #plain = ["--no-color", "--no-show-signature"];
 
-    /** The history of a branch, with the commits not reachable from the replaced ones. */
+    /** The commits of a branch that are not reachable from the replaced ones. */
     constructor(git: Git, branch: string, replaced: string[]) {
         this.#git = git;
-        this.commits = new Set(
-            git.run(["rev-list", branch]).split("\n").filter(Boolean),
-        );
-
         const range = [branch, "--not", ...replaced];
         this.#byIdentity = History.#unique(
             git
-                .run([
+                .records([
                     "log",
-                    "--format=%H%x00%an%x00%ae%x00%at%x00%s",
+                    "--format=%H%x00%an%x00%ae%x00%at%x00%s%x01",
                     ...range,
                 ])
-                .split("\n")
-                .filter(Boolean)
-                .map((line) => {
-                    const [hash, ...identity] = line.split("\x00");
-                    return [identity.join("\x00"), hash as string];
-                }),
+                .map(([hash = "", ...identity]) => [
+                    identity.join("\x00"),
+                    hash,
+                ]),
         );
         this.#byPatch = History.#unique(
             this.#patches([
                 "log",
                 "-p",
-                ...History.#plain,
+                ...plain,
                 "--format=commit %H",
                 ...range,
             ]),
@@ -48,16 +41,19 @@ export default class History {
 
     /** The commit a rebase made from a replaced one, undefined when none is certain. */
     find(commit: string): string | undefined {
-        const identity = this.#git
-            .run(["log", "-1", "--format=%an%x00%ae%x00%at%x00%s", commit])
-            .trimEnd();
+        const identity = this.#git.run([
+            "log",
+            "-1",
+            "--format=%an%x00%ae%x00%at%x00%s",
+            commit,
+        ]);
         const byIdentity = this.#byIdentity.get(identity);
         if (byIdentity) return byIdentity;
 
         // a reworded commit keeps its change
         const [[patch] = []] = this.#patches([
             "show",
-            ...History.#plain,
+            ...plain,
             "--format=commit %H",
             commit,
         ]);

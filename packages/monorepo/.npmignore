@@ -1,3 +1,4 @@
+bin/types/cli.d.ts
 bin/types/index.d.ts
 bin/types/main.d.ts
 src/**

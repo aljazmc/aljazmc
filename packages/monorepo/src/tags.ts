@@ -17,6 +17,15 @@ export interface Move {
     remote: boolean;
 }
 
+/** What the tags command did, for each tag that was off the branch. */
+export interface Report {
+    moves: Move[];
+    /** Signed tags lose their signature when moved. */
+    unsigned: string[];
+    /** The commits the resolved tags belong to, by name, for the version command. */
+    moved: Map<string, string>;
+}
+
 /** Finds tags left on the commits a rebase replaced, and moves them to the new ones. */
 export default class Tags {
     readonly #git: Git;
@@ -29,6 +38,19 @@ export default class Tags {
         this.#branch = branch;
     }
 
+    /**
+     * Finds the tags off the branch. With write, moves the local ones to the
+     * rebased commits, with push the ones on the remote too.
+     */
+    run({ write = false, push = false } = {}): Report {
+        const moves = this.plan();
+        // signatures are read before the moves drop them
+        const report = this.#report(moves);
+        if (write || push) this.write(moves);
+        if (push) this.push(moves);
+        return report;
+    }
+
     /** The tags, local or on the remote, that are not in the history of the branch. */
     plan(): Move[] {
         const local = new Map(
@@ -36,25 +58,22 @@ export default class Tags {
         );
         const remote = this.#git.remoteTags(this.#remote);
         const names = [...new Set([...local.keys(), ...remote.keys()])].sort();
-        const head = new Set(
-            this.#git
-                .run(["rev-list", this.#branch])
-                .split("\n")
-                .filter(Boolean),
-        );
+        const head = this.#git.history(this.#branch);
 
         // commits tags point to outside the branch, the ones a rebase replaced
-        const replaced = names
-            .flatMap((name) => [local.get(name), remote.get(name)])
-            .filter(
-                (commit): commit is string =>
-                    commit !== undefined &&
-                    !head.has(commit) &&
-                    this.#git.commit(commit) !== undefined,
-            );
+        const replaced = new Set(
+            names
+                .flatMap((name) => [local.get(name), remote.get(name)])
+                .filter(
+                    (commit): commit is string =>
+                        commit !== undefined &&
+                        !head.has(commit) &&
+                        this.#git.commit(commit) !== undefined,
+                ),
+        );
         const history =
-            replaced.length > 0
-                ? new History(this.#git, this.#branch, [...new Set(replaced)])
+            replaced.size > 0
+                ? new History(this.#git, this.#branch, [...replaced])
                 : undefined;
 
         const moves: Move[] = [];
@@ -97,9 +116,9 @@ export default class Tags {
                     this.#remote,
                     `refs/tags/${move.name}:refs/tags/${move.name}`,
                 ]);
-                const [fetched] = this.#git
+                const fetched = this.#git
                     .tags()
-                    .filter((tag) => tag.name === move.name);
+                    .find((tag) => tag.name === move.name);
                 if (fetched) tags.set(move.name, fetched);
             }
             this.#retag(
@@ -116,6 +135,26 @@ export default class Tags {
             .map((move) => `refs/tags/${move.name}`);
         if (names.length > 0)
             this.#git.run(["push", "--force", this.#remote, ...names]);
+    }
+
+    /** The signed tags the moves unsign, and where the resolved tags belong. */
+    #report(moves: Move[]): Report {
+        const signed = new Set(
+            this.#git
+                .tags()
+                .filter((tag) => tag.annotation?.signed)
+                .map((tag) => tag.name),
+        );
+        const resolved = moves.filter((move) => move.to !== undefined);
+        return {
+            moves,
+            unsigned: resolved
+                .filter((move) => move.local && signed.has(move.name))
+                .map((move) => move.name),
+            moved: new Map(
+                resolved.map((move) => [move.name, move.to as string]),
+            ),
+        };
     }
 
     #retag(tag: Tag, commit: string): void {

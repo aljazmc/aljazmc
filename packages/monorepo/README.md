@@ -129,19 +129,27 @@ export default {
 ## How it works
 
 ```
-git history
-├─> src/tags.ts       finds tags left on rebased commits and moves them
-└─> src/versions.ts   bumps, commits and tags the changed packages
+src/cli.ts         prints what the commands do, and their exit code
+└─> src/monorepo.ts  wires git, the workspace and the config together
+    ├─> src/tags.ts      finds tags left on rebased commits and moves them
+    └─> src/versions.ts  bumps, commits and tags the changed packages
 ```
 
-| Module            | Description                                                   |
-| ----------------- | ------------------------------------------------------------- |
-| `@aljazmc/config` | Loads `monorepo.config.ts`.                                   |
-| `src/git.ts`      | Runs git, lists local and remote tags with annotations.       |
-| `src/history.ts`  | Finds rebased commits by author, date, subject or patch id.   |
-| `src/monorepo.ts` | Runs the commands on a repository.                            |
-| `src/tags.ts`     | Plans where each tag belongs, moves and pushes it.            |
-| `src/versions.ts` | Finds changed packages, then bumps, commits, tags and pushes. |
+Each class gets what it works with in its constructor, `Git` being the only
+one that runs git and `Workspace` the only one that reads and writes files.
+
+| Module             | Description                                                    |
+| ------------------ | -------------------------------------------------------------- |
+| `@aljazmc/config`  | Loads `monorepo.config.ts`, lists the files of the repository. |
+| `src/cli.ts`       | Runs a command line, prints to an output, returns exit codes.  |
+| `src/commits.ts`   | Reads conventional commits, the level they bump.               |
+| `src/git.ts`       | Runs git, lists local and remote tags with annotations.        |
+| `src/history.ts`   | Finds rebased commits by author, date, subject or patch id.    |
+| `src/monorepo.ts`  | Runs the commands on a repository.                             |
+| `src/tags.ts`      | Plans where each tag belongs, moves and pushes it.             |
+| `src/template.ts`  | Fills in and recognizes the message and tag settings.          |
+| `src/versions.ts`  | Plans the releases, then bumps, commits, tags and pushes.      |
+| `src/workspace.ts` | Finds the packages, those versioned and the paths of each.     |
 
 ## Tests
 

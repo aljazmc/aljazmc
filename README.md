@@ -138,10 +138,14 @@ clone.
 
 | Command                                                         | Description                                              |
 | --------------------------------------------------------------- | -------------------------------------------------------- |
-| `./project.sh clean`                                            | Removes the container, dependencies and generated files. |
+| `./project.sh clean [-n]` (`-n`: only list)                     | Removes the container, dependencies and generated files. |
 | `./project.sh start`                                            | Installs dependencies, then lints, tests and builds all. |
 | `docker compose run --rm node yarn <script>`                    | Runs any script of `package.json`.                       |
 | `docker compose run --rm node node packages/<name>/bin/main.js` | Runs a package on this repository.                       |
+
+`clean` removes only what git ignores and does not track, so never a committed
+file or a secret, works from whichever directory it is run, and prints nothing
+unless something fails. The image stays, as other projects share it.
 
 ### Scripts
 

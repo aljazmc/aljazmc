@@ -10,42 +10,79 @@ PROJECT_GID=$(id -g)
 
 clean() {
 
-    ## always in the project, wherever the script is run from
-    cd "$(dirname "$(realpath "$0")")" || exit 1
+    ## Removes what installs, builds and test runs leave behind: the node
+    ## container, node_modules, Yarn's files, the builds, the caches and
+    ## docker-compose.yml. The image stays, as other projects share it:
+    ## ./project.sh clean [-n], -n listing them only; without -n it prints
+    ## nothing unless something fails. It works in the repository of this
+    ## script whichever directory it runs from, and removes only files git
+    ## ignores and does not track, so never a committed file, .env, .secrets or
+    ## the editor's and Claude's files.
+    local dry=""
+    case "${1:-}" in
+        "") ;;
+        -n | --dry-run) dry=1 ;;
+        *)
+            echo "usage: ./project.sh clean [-n]" >&2
+            exit 1
+            ;;
+    esac
 
-    if [[ -f docker-compose.yml ]] && command -v docker > /dev/null; then
-        docker compose down -v --rmi all --remove-orphans
+    local root
+    root=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+    cd "$root" || exit 1
+    if [[ "$(git rev-parse --show-toplevel 2> /dev/null)" != "$root" ]]; then
+        echo "clean: $root is not the root of a git repository, nothing removed" >&2
+        exit 1
     fi
 
-    ## generated files only, sources, secrets and .yarn/{patches,plugins,releases,versions} stay
+    # whole folders, each only if git ignores it and tracks nothing in it
+    local folders=(.cache .npm coverage node_modules .yarn/.cache .yarn/__virtual__ .yarn/berry .yarn/bin .yarn/cache .yarn/sdks .yarn/unplugged) folder
+    for folder in packages/*/bin shared/*/bin packages/*/node_modules shared/*/node_modules; do
+        if [[ -e "$folder" ]]; then
+            folders+=("$folder")
+        fi
+    done
 
-    rm -rf \
-        .cache \
-        .env.yarn \
-        .node_repl_history \
-        .npm \
-        .pnp.cjs \
-        .pnp.loader.mjs \
-        .yarn/.cache \
-        .yarn/__virtual__ \
-        .yarn/berry \
-        .yarn/bin \
-        .yarn/build-state.yml \
-        .yarn/cache \
-        .yarn/install-state.gz \
-        .yarn/sdks \
-        .yarn/unplugged \
-        ./*.tgz \
-        coverage \
-        docker-compose.yml \
-        node_modules \
-        tsconfig.tsbuildinfo \
-        yarn.lock
+    # generated files anywhere else, by name
+    local files=() file
+    while IFS= read -r -d '' file; do
+        case "${file##*/}" in
+            *.d.ts | *.js | *.tgz | *.tsbuildinfo | .env.yarn | .node_repl_history | .pnp.cjs | .pnp.loader.mjs | build-state.yml | docker-compose.yml | install-state.gz | yarn.lock)
+                files+=("$file")
+                ;;
+        esac
+    done < <(git ls-files -z --others --ignored --exclude-standard -- . "${folders[@]/#/:!:}")
 
-    ## build output of the workspaces, packages/** and shared/**, at any depth
-    find packages shared \
-        -name node_modules -prune -exec rm -rf {} + -o \
-        \( -type d -name bin -o -name '*.tgz' -o -name tsconfig.tsbuildinfo \) -prune -exec rm -rf {} +
+    local remove=()
+    for folder in "${folders[@]}"; do
+        [[ -e "$folder" ]] || continue
+        if ! git check-ignore -q "$folder/"; then
+            echo "clean: keeping $folder, git does not ignore it" >&2
+        elif [[ -n "$(git ls-files -- "$folder")" ]]; then
+            echo "clean: keeping $folder, git tracks files in it" >&2
+        else
+            remove+=("$folder")
+        fi
+    done
+    remove+=("${files[@]}")
+
+    if [[ -n "$dry" ]]; then
+        if [[ -f docker-compose.yml ]] && command -v docker > /dev/null; then
+            echo "would stop and remove the node container"
+        fi
+        for file in "${remove[@]}"; do
+            echo "would remove $file"
+        done
+        return 0
+    fi
+
+    if [[ -f docker-compose.yml ]] && command -v docker > /dev/null; then
+        docker compose --progress quiet down -v --remove-orphans
+    fi
+    for file in "${remove[@]}"; do
+        rm -rf -- "$file"
+    done
 
 }
 
@@ -123,8 +160,8 @@ start() {
 }
 
 if declare -F "$1" > /dev/null; then
-    "$1"
+    "$@"
 else
-    echo "Usage: $0 {start|clean|compose|composehack|node}"
+    echo "Usage: $0 {start|clean [-n]|compose|composehack|node}"
     exit 1
 fi

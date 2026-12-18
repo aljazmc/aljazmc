@@ -174,6 +174,7 @@ file, as written. `biome-ignore` is accepted as a synonym of
 
 ```
 source
+├─> src/languages/*          picks its language by extension, maps the rules
 ├─> @aljazmc/syntax          parses it into a syntax tree
 ├─> src/printer/*            turns the tree into a document, per language
 ├─> src/printer/layout.ts    lays the document out within lineWidth
@@ -184,7 +185,10 @@ source
 | ------------------------- | ---------------------------------------------------------------- |
 | `@aljazmc/config`         | Loads `formatero.config.ts`, finds files and matches `includes`. |
 | `@aljazmc/syntax`         | Parses sources into syntax trees.                                |
+| `src/cli.ts`              | Checks or writes the files of a command line, returns its code.  |
 | `src/editorconfig.ts`     | Reads options from `.editorconfig`.                              |
+| `src/formatero.ts`        | Picks the language of a file, formats code embedded in Markdown. |
+| `src/languages`           | One class per language: its rules, printer and parse errors.     |
 | `src/printer/css.ts`      | Prints CSS rules, at-rules, declarations and selectors.          |
 | `src/printer/doc.ts`      | Documents of groups, indentation and line breaks.                |
 | `src/printer/html`        | Prints HTML, with embedded scripts and styles.                   |

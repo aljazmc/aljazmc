@@ -643,7 +643,7 @@ and its domains, and the examples of its documentation.
 
 ```
 source
-├─> @aljazmc/syntax   parses it into a syntax tree
+├─> src/documents     parses it as a document of its language, by extension
 ├─> src/analysis      finds scopes, references, control flow and the rules that run
 ├─> src/rules         visit the tree in one traversal, reporting problems and fixes
 └─> src/assist        organizes the imports and exports of modules
@@ -660,6 +660,9 @@ source
 | `src/analysis/settings.ts`     | Resolves presets, domains, groups and rules to the rules that run. |
 | `src/analysis/suppressions.ts` | Reads suppression comments and reports unused or malformed ones.   |
 | `src/assist`                   | Assist actions, like organizing imports.                           |
+| `src/cli.ts`                   | Lints the files of a command line, with each one's package.json.   |
+| `src/documents`                | One class per language: parsing, comments, rules and traversal.    |
+| `src/lintero.ts`               | Runs the rules on a document, suppresses and fixes diagnostics.    |
 | `src/rules`                    | One file per rule, sharing a single traversal.                     |
 
 ## Tests

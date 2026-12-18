@@ -92,7 +92,7 @@ if [[ ! -f docker-compose.yml ]]; then
     cat << EOF > docker-compose.yml
 services:
     node:
-        image: aljazmc/node-debian:26.15.0
+        image: aljazmc/node-debian:26.15.0-20261217@sha256:42fc5441fdd133877610fce09da2e35891cb6c2f7eaf0cc1d9c27083d4af9da7
         working_dir: $PWD
         volumes:
             - .:$PWD

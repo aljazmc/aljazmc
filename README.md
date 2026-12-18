@@ -10,9 +10,9 @@
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-fe5196?logo=conventionalcommits&logoColor=white)](https://www.conventionalcommits.org/)
 
 Lightweight npm packages written in modern TypeScript: a formatter, a
-linter, a monorepo release tool and a test runner. They depend on nothing
-outside this repository, except esbuild for testero, and are published by
-[aljazmc on npm](https://www.npmjs.com/~aljazmc).
+linter, a monorepo release tool and a test runner. Apart from esbuild for
+testero, they have no dependencies outside this repository. They are
+published by [aljazmc on npm](https://www.npmjs.com/~aljazmc).
 
 <p align="center">
   <img src=".github/assets/terminal.svg" alt="lintero reports unsorted imports and a debugger statement, fixes them with --write --unsafe, then formatero formats the module and both find nothing left">
@@ -20,32 +20,32 @@ outside this repository, except esbuild for testero, and are published by
 
 ## Features
 
-- **Four tools, no dependencies.** A formatter, a linter, a test runner and
-  a release tool that depend on nothing outside this repository, except
-  esbuild for testero.
+- **Four tools, no external dependencies.** A formatter, a linter, a test
+  runner and a release tool with no dependencies outside this repository,
+  apart from esbuild for testero.
 - **Eight languages.** formatero formats CSS, HTML, JavaScript, JSON, JSX,
-  Markdown, TypeScript and YAML; lintero lints all of them but YAML with
-  287 rules, fixes and sorted imports.
-- **One parser.** Every tool shares `@aljazmc/syntax`, bundled in by
-  esbuild.
-- **Checked by itself.** formatero formats this repository, lintero lints
-  it and testero runs its tests.
-- **Released by CI.** After every passing push to `main`, CI versions,
-  publishes, tags and releases on GitHub each package that changed, from
-  its conventional commits, without committing anything.
+  Markdown, TypeScript and YAML; lintero lints all of them except YAML,
+  with 287 rules, automatic fixes and import sorting.
+- **One parser.** Every tool shares `@aljazmc/syntax`, which esbuild
+  bundles into each package.
+- **Self-hosted.** formatero formats this repository, lintero lints it and
+  testero runs its tests.
+- **Released by CI.** After every successful push to `main`, CI versions,
+  publishes, tags and creates a GitHub release for each changed package,
+  based on its conventional commits, without committing anything.
 
 ## Quick start
 
 ```sh
 npm install --save-dev @aljazmc/formatero @aljazmc/lintero
-npx formatero            # lists unformatted files
-npx formatero --write    # formats them in place
+npx formatero            # list unformatted files
+npx formatero --write    # format them in place
 ```
 
-The packages need Node.js 22.18+, 24.2+, 25 or 26; each package's README
-lists its commands and options.
+The packages require Node.js 22.18+, 24.2+, 25 or 26; each package's
+README documents its commands and options.
 
-To work on the packages, clone the repository and let Docker do the rest:
+To work on the packages, clone the repository; Docker handles the rest:
 
 ```sh
 git clone https://github.com/aljazmc/aljazmc.git
@@ -55,12 +55,12 @@ cd aljazmc
 
 ## Packages
 
-| Package                         | Description                                                                 | Version                                      |
-| ------------------------------- | --------------------------------------------------------------------------- | -------------------------------------------- |
-| [formatero](packages/formatero) | Formats CSS, HTML, JavaScript, JSON, JSX, Markdown, TypeScript and YAML.    | [![version][formatero-badge]][formatero-npm] |
-| [lintero](packages/lintero)     | Lints the same languages but YAML with 287 rules, fixes and sorted imports. | [![version][lintero-badge]][lintero-npm]     |
-| [monorepo](packages/monorepo)   | Versions packages by conventional commits, fixes rebased tags.              | [![version][monorepo-badge]][monorepo-npm]   |
-| [testero](packages/testero)     | Runs Jest-like tests in JavaScript, JSX and TypeScript.                     | [![version][testero-badge]][testero-npm]     |
+| Package                         | Description                                                                     | Version                                      |
+| ------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------- |
+| [formatero](packages/formatero) | Formats CSS, HTML, JavaScript, JSON, JSX, Markdown, TypeScript and YAML.        | [![version][formatero-badge]][formatero-npm] |
+| [lintero](packages/lintero)     | Lints the same languages except YAML, with 287 rules, fixes and import sorting. | [![version][lintero-badge]][lintero-npm]     |
+| [monorepo](packages/monorepo)   | Versions packages from conventional commits and repairs rebased tags.           | [![version][monorepo-badge]][monorepo-npm]   |
+| [testero](packages/testero)     | Runs Jest-like tests in JavaScript, JSX and TypeScript.                         | [![version][testero-badge]][testero-npm]     |
 
 [formatero-badge]: https://img.shields.io/npm/v/@aljazmc/formatero?label=&color=cb3837
 [formatero-npm]: https://www.npmjs.com/package/@aljazmc/formatero
@@ -73,9 +73,9 @@ cd aljazmc
 
 ## Comparison
 
-How formatero, lintero and testero compare with Prettier, ESLint, Biome,
-Jest and Vitest on the code of this repository. `yarn bench` installs the
-other tools, pinned, into `.cache/` only, without running their install
+A comparison of formatero, lintero and testero with Prettier, ESLint, Biome,
+Jest and Vitest on the code of this repository. `yarn bench` installs pinned
+versions of the other tools into `.cache/` only, without running their install
 scripts, and runs every tool on a temporary copy of the sources.
 
 <!-- benchmark:start -->
@@ -120,7 +120,7 @@ and Vitest 5.1.2.
 
 ## Shared code
 
-Bundled into the packages by esbuild, and published for their types.
+Bundled into the packages by esbuild, and published for their type declarations.
 
 | Package                          | Description                                                             |
 | -------------------------------- | ----------------------------------------------------------------------- |
@@ -129,11 +129,11 @@ Bundled into the packages by esbuild, and published for their types.
 
 ## Development
 
-Requires only Docker with Compose, everything else runs in a container.
+Development requires only Docker with Compose; everything else runs in a container.
 
-The repository checks itself with its own packages: formatero formats it,
+The repository is checked with its own packages: formatero formats it,
 lintero lints it and organizes its imports, and testero runs its tests.
-Scripts build the package they run first, so they also work in a fresh
+Scripts build the package they use first, so they also work in a fresh
 clone.
 
 | Command                                                         | Description                                              |
@@ -143,14 +143,14 @@ clone.
 | `docker compose run --rm node yarn <script>`                    | Runs any script of `package.json`.                       |
 | `docker compose run --rm node node packages/<name>/bin/main.js` | Runs a package on this repository.                       |
 
-`clean` removes only what git ignores and does not track, so never a committed
-file or a secret, works from whichever directory it is run, and prints nothing
-unless something fails. The image stays, as other projects share it.
+`clean` removes only files that git ignores and does not track, so it never
+touches a committed file or a secret. It works from any directory and prints
+nothing unless something fails. The image is kept, since other projects share it.
 
 ### Scripts
 
-Scripts are named `<prefix>:<package>`, like `c:lintero`, and most
-prefixes also have `<prefix>:all`.
+Scripts are named `<prefix>:<package>`, for example `c:lintero`, and most
+prefixes also provide `<prefix>:all`.
 
 | Prefix   | Description                                 |
 | -------- | ------------------------------------------- |
@@ -195,20 +195,20 @@ a passing ci.yml on main, release.yml
 └─> gh release         a GitHub release with notes from its commits
 ```
 
-Versions live in the tags only: `package.json` keeps `0.0.0-development`,
+Versions exist only in the tags: `package.json` keeps `0.0.0-development`,
 and no version is ever committed. `feat` releases a minor version; `fix`,
-`perf`, `docs`, `chore` and `revert` a patch; a breaking change a major one,
-before 1.0.0 a minor one; `style`, `test`, `build` and `ci` nothing. A
-commit counts for each package whose folder, or bundled `shared/` code, it
-changes. Every Monday CI checks everything again and opens an issue when
-that fails.
+`perf`, `docs`, `chore` and `revert` a patch; a breaking change a major
+version, or a minor one before 1.0.0; `style`, `test`, `build` and `ci`
+release nothing. A commit counts for each package whose folder, or bundled
+`shared/` code, it changes. Every Monday, CI checks everything again and
+opens an issue if that fails.
 
-Publishing needs no token: npm trusts `release.yml` of this repository, and
-every version carries a provenance statement that links it to the run and
+Publishing requires no token: npm trusts this repository's `release.yml`,
+and every version carries a provenance statement linking it to the run and
 the commit it was built from.
 
-Every `fix` since 28 November 2026 comes with a test that fails without it:
-CI undoes the rest of the commit, keeps its tests and expects them to fail,
+Every `fix` since 28 November 2026 includes a test that fails without it:
+CI reverts the rest of the commit, keeps its tests and expects them to fail;
 see `.github/scripts/fixes.ts`.
 
 ### Layout
@@ -234,23 +234,45 @@ see `.github/scripts/fixes.ts`.
 
 ## Feedback
 
-Questions, bugs and ideas are welcome as
-[issues](https://github.com/aljazmc/aljazmc/issues); pull requests too,
+Questions, bug reports and ideas are welcome as
+[issues](https://github.com/aljazmc/aljazmc/issues), as are pull requests;
 see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Other projects
 
-| Repository                                                                    | What it is                                                                                                                                                                                                                                                                                                                                    |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [threejs-landscapes](https://github.com/aljazmc/threejs-landscapes)           | Three first person shooters and a neon map of Ptuj in three.js, playable in the browser: [Bloodmoon Manor](https://aljazmc.github.io/bloodmoon-preview/), [Hull Breach](https://aljazmc.github.io/hullbreach-preview/), [Moonshadow Keep](https://aljazmc.github.io/moonshadow-preview/) and [Ptuj](https://aljazmc.github.io/ptuj-preview/). |
-| [dockerfiles](https://github.com/aljazmc/dockerfiles)                         | Docker images for Node.js, Blender, Inkscape, Wine and more, the one this repository develops in.                                                                                                                                                                                                                                             |
-| [docker-dev-scripts](https://github.com/aljazmc/docker-dev-scripts)           | One-command Docker development environments for 19 stacks and 3 network monitoring labs.                                                                                                                                                                                                                                                      |
-| [dlib-si-scripts](https://github.com/aljazmc/dlib-si-scripts)                 | Download scripts for the Digital Library of Slovenia, dlib.si.                                                                                                                                                                                                                                                                                |
-| [gog-linux-docker-script](https://github.com/aljazmc/gog-linux-docker-script) | Runs GOG games in a Docker container.                                                                                                                                                                                                                                                                                                         |
-| [yt-dlp-docker-script](https://github.com/aljazmc/yt-dlp-docker-script)       | Runs yt-dlp in a Docker container.                                                                                                                                                                                                                                                                                                            |
+| Repository                                                                    | Description                                                                                                                                                       |
+| ----------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Games and graphics**                                                        |                                                                                                                                                                   |
+| [threejs-landscapes](https://github.com/aljazmc/threejs-landscapes)           | [Hull Breach](https://aljazmc.github.io/hullbreach-preview/), a first-person shooter in three.js, playable in the browser, with every asset generated by scripts. |
+| [itch-monorepo](https://github.com/aljazmc/itch-monorepo)                     | Browser games for itch.io, in TypeScript and three.js.                                                                                                            |
+| [blender-scripts](https://github.com/aljazmc/blender-scripts)                 | Animated 3D scenes built with Python in Blender.                                                                                                                  |
+| [gimp-scripts](https://github.com/aljazmc/gimp-scripts)                       | Raster images painted with Python in GIMP 3.                                                                                                                      |
+| [inkscape-scripts](https://github.com/aljazmc/inkscape-scripts)               | Vector drawings generated with Python and exported by Inkscape.                                                                                                   |
+| [fluidsynth-scripts](https://github.com/aljazmc/fluidsynth-scripts)           | Classical music written as text and rendered with FluidSynth.                                                                                                     |
+| [libreoffice-scripts](https://github.com/aljazmc/libreoffice-scripts)         | Documents typeset with Python and converted by LibreOffice.                                                                                                       |
+| [artstation-monorepo](https://github.com/aljazmc/artstation-monorepo)         | Blender scenes for ArtStation, built by Python scripts.                                                                                                           |
+| **Extensions and libraries**                                                  |                                                                                                                                                                   |
+| [blender-monorepo](https://github.com/aljazmc/blender-monorepo)               | Blender extensions for extensions.blender.org.                                                                                                                    |
+| [inkscape-monorepo](https://github.com/aljazmc/inkscape-monorepo)             | Inkscape extensions for inkscape.org.                                                                                                                             |
+| [libreoffice-monorepo](https://github.com/aljazmc/libreoffice-monorepo)       | LibreOffice extensions for extensions.libreoffice.org.                                                                                                            |
+| [mozilla-monorepo](https://github.com/aljazmc/mozilla-monorepo)               | Firefox extensions in TypeScript.                                                                                                                                 |
+| [wordpress-monorepo](https://github.com/aljazmc/wordpress-monorepo)           | WordPress plugins and themes.                                                                                                                                     |
+| [haxelib-monorepo](https://github.com/aljazmc/haxelib-monorepo)               | Haxe libraries for lib.haxe.org.                                                                                                                                  |
+| **Environments and infrastructure**                                           |                                                                                                                                                                   |
+| [dockerfiles](https://github.com/aljazmc/dockerfiles)                         | Docker images for Node.js, Blender, Inkscape, Wine and more, including the one this repository is developed in.                                                   |
+| [docker-dev-scripts](https://github.com/aljazmc/docker-dev-scripts)           | Single-command Docker development environments for 19 stacks.                                                                                                     |
+| [docker-lab-scripts](https://github.com/aljazmc/docker-lab-scripts)           | Five network monitoring labs in Docker.                                                                                                                           |
+| [devops-dev-scripts](https://github.com/aljazmc/devops-dev-scripts)           | A local forge, CI, releases and deployment in Docker.                                                                                                             |
+| [k3s-dev-scripts](https://github.com/aljazmc/k3s-dev-scripts)                 | Web development environments in k3s, in Docker.                                                                                                                   |
+| [k8s-dev-scripts](https://github.com/aljazmc/k8s-dev-scripts)                 | Web development environments in Kubernetes, in Docker.                                                                                                            |
+| [qemu-recipes](https://github.com/aljazmc/qemu-recipes)                       | Recipes for virtual machines with QEMU.                                                                                                                           |
+| **Utilities**                                                                 |                                                                                                                                                                   |
+| [dlib-si-scripts](https://github.com/aljazmc/dlib-si-scripts)                 | Download scripts for the Digital Library of Slovenia, dlib.si.                                                                                                    |
+| [gog-linux-docker-script](https://github.com/aljazmc/gog-linux-docker-script) | Runs GOG's Linux games in a Docker container.                                                                                                                     |
+| [yt-dlp-docker-script](https://github.com/aljazmc/yt-dlp-docker-script)       | Runs yt-dlp in a Docker container.                                                                                                                                |
 
-All 17 are on [the profile](https://github.com/aljazmc?tab=repositories).
+All repositories are listed on [the profile](https://github.com/aljazmc?tab=repositories).
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE).

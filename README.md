@@ -80,10 +80,10 @@ scripts, and runs every tool on a temporary copy of the sources.
 
 <!-- benchmark:start -->
 
-Measured on 2026-11-28 with `yarn bench`, on the 421 TypeScript files of the
-packages' `src` folders, 60,468 lines, and the 4 test files of `shared/`, in
+Measured on 2026-12-18 with `yarn bench`, on the 447 TypeScript files of the
+packages' `src` folders, 61,662 lines, and the 72 test files of `shared/`, in
 Docker on 8 cores of an Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz, with Node.js
-v26.13.1. A time is the median of 5 runs after one to warm up. Packages and
+v26.15.0. A time is the median of 5 runs after one to warm up. Packages and
 Installed are what `npm install` of a tool brings in; Biome is a native binary,
 the others run on Node.js.
 
@@ -93,9 +93,9 @@ repository.
 
 | Tool          | Time   | Relative | Changes  | Packages | Installed |
 | ------------- | ------ | -------- | -------- | -------- | --------- |
-| **formatero** | 1.62 s | 1.0×     | 0 files  | 3        | 1.4 MB    |
-| Prettier      | 5.46 s | 3.4×     | 16 files | 1        | 11.1 MB   |
-| Biome         | 210 ms | 0.1×     | 0 files  | 2        | 93.6 MB   |
+| **formatero** | 1.60 s | 1.0×     | 0 files  | 3        | 1.4 MB    |
+| Prettier      | 4.65 s | 2.9×     | 18 files | 1        | 11.1 MB   |
+| Biome         | 193 ms | 0.1×     | 0 files  | 2        | 93.4 MB   |
 
 **Linting** with each tool's recommended rules: ESLint 10.16.0 with
 typescript-eslint 8.74.0, and Biome 2.6.6. The rules differ, and so do the
@@ -103,18 +103,18 @@ problems they find.
 
 | Tool        | Time   | Relative | Problems    | Packages | Installed |
 | ----------- | ------ | -------- | ----------- | -------- | --------- |
-| **lintero** | 1.91 s | 1.0×     | 0 problems  | 3        | 3.1 MB    |
-| ESLint      | 5.44 s | 2.8×     | 24 problems | 97       | 46.9 MB   |
-| Biome       | 323 ms | 0.2×     | 0 problems  | 2        | 93.6 MB   |
+| **lintero** | 1.85 s | 1.0×     | 0 problems  | 3        | 3.1 MB    |
+| ESLint      | 4.90 s | 2.7×     | 25 problems | 95       | 47.0 MB   |
+| Biome       | 294 ms | 0.2×     | 0 problems  | 2        | 93.4 MB   |
 
 **Testing**, the same tests unchanged: Jest 30.5.2, with esbuild for TypeScript,
 and Vitest 5.1.2.
 
 | Tool        | Time   | Relative | Passed   | Packages | Installed |
 | ----------- | ------ | -------- | -------- | -------- | --------- |
-| **testero** | 687 ms | 1.0×     | 59 tests | 4        | 11.4 MB   |
-| Jest        | 1.39 s | 2.0×     | 59 tests | 280      | 64.7 MB   |
-| Vitest      | 1.23 s | 1.8×     | 59 tests | 35       | 41.5 MB   |
+| **testero** | 1.39 s | 1.0×     | 61 tests | 4        | 11.4 MB   |
+| Jest        | 2.27 s | 1.6×     | 61 tests | 280      | 65.4 MB   |
+| Vitest      | 3.60 s | 2.6×     | 61 tests | 35       | 44.3 MB   |
 
 <!-- benchmark:end -->
 
